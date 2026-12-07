@@ -37,6 +37,7 @@ import { getColorFieldsForPhotoForm } from './color/server';
 import exifr from 'exifr';
 import { getCompatibleExifValue } from '@/utility/exif';
 import { fetchUrlWithByteLimit } from '@/utility/fetch';
+import { fetchPhotoImageForManipulation } from './storage';
 import { getPlaceFromCoordinates } from '@/platforms/google-places';
 import {
   isOmSystemCamera,
@@ -182,7 +183,7 @@ export const extractImageDataFromBlobPath = async (
   if (error) { console.log(error); }
 
   const colorFields = updateColorFields
-    ? await getColorFieldsForPhotoForm(url)
+    ? await getColorFieldsForPhotoForm(url, undefined, undefined, fileBytes)
     : undefined;
 
   const formDataFromExif: Partial<PhotoFormData> | undefined = dataExif
@@ -268,8 +269,9 @@ const generateBase64 = async (
   image: ArrayBuffer,
   middleware?: (sharp: Sharp) => Sharp,
 ) => 
-  (middleware ? middleware(sharp(image)) : sharp(image))
-    .withMetadata()
+  // Metadata (including GPS) is stripped from output,
+  // so orientation must be applied to pixels
+  (middleware ? middleware(sharp(image).rotate()) : sharp(image).rotate())
     .toFormat('jpeg', { quality: IMAGE_QUALITY_DEFAULT })
     .toBuffer()
     .then(data => `data:image/jpeg;base64,${data.toString('base64')}`);
@@ -298,21 +300,19 @@ export const getImageBase64FromUrl = async (url: string) =>
       return '';
     });
 
-export const resizeImageFromUrl = async (
+export const resizeImageForPhotoUrl = async (
   url: string,
   width?: number,
 ) => 
-  fetch(decodeURIComponent(url))
-    .then(res => res.arrayBuffer())
+  fetchPhotoImageForManipulation(url)
     .then(buffer => resizeImage(buffer, width))
     .catch(e => {
       console.log(`Error resizing image from URL (${url})`, e);
       return '';
     });
 
-export const blurImageFromUrl = async (url: string) => 
-  fetch(decodeURIComponent(url))
-    .then(res => res.arrayBuffer())
+export const blurImageForPhotoUrl = async (url: string) => 
+  fetchPhotoImageForManipulation(url)
     .then(buffer => blurImage(buffer))
     .catch(e => {
       console.log(`Error blurring image from URL (${url})`, e);
@@ -323,11 +323,12 @@ export const resizeImageToBytes = async (
   image: ArrayBuffer,
   width: number,
   quality = IMAGE_QUALITY_DEFAULT,
+  withoutEnlargement?: boolean,
 ) => 
   sharp(image)
     .rotate()
     .keepIccProfile()
-    .resize(width)
+    .resize({ width, withoutEnlargement })
     .toFormat('jpeg', { quality })
     .toBuffer();
 

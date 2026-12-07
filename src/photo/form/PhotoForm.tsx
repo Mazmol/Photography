@@ -56,7 +56,7 @@ import Spinner from '@/components/Spinner';
 import usePreventNavigation from '@/utility/usePreventNavigation';
 import { useAppState } from '@/app/AppState';
 import UpdateBlurDataButton from '../UpdateBlurDataButton';
-import { BLUR_ENABLED, IS_PREVIEW } from '@/app/config';
+import { BLUR_ENABLED } from '@/app/config';
 import PlaceInput from '@/place/PlaceInput';
 import { convertPlaceToAutocomplete, Place } from '@/place';
 import ErrorNote from '@/components/ErrorNote';
@@ -102,7 +102,12 @@ import {
   LAYOUT_CLASS_SHELL_X,
   LAYOUT_MAIN,
 } from '@/app/layout-metrics';
-import { getOptimizedPhotoUrlForManipulation } from '../storage';
+import {
+  getOptimizedFileName,
+  getOptimizedUrl,
+  OPTIMIZED_FILE_SIZES,
+} from '../storage/optimized';
+import { TiWarningOutline } from 'react-icons/ti';
 import {
   getFileNamePartsFromStorageUrl,
   StorageListResponse,
@@ -118,6 +123,12 @@ import DateTimePicker from '@/components/DateTimePicker';
 import { formatDistanceToNowStrict } from 'date-fns';
 
 const THUMBNAIL_SIZE = 300;
+
+const BLUR_DATA_SIZE_MARGIN_BYTES = 100;
+
+// Data url length matches bytes stored and sent to pages
+const formatBlurDataSize = (blurData: string) =>
+  `${(blurData.length / 1000).toFixed(1)}KB`;
 /** Form cap. The floating thumb is placed to the right of this. */
 const FORM_MAX_WIDTH_PX = 38 * 16;
 /**
@@ -292,6 +303,46 @@ export default function PhotoForm({
     return dates[0];
   }, [optimizedGeneratedAtOverride, photoStorageUrls]);
 
+  // Expected optimized files are listed even when missing from storage
+  const photoStorageFiles = useMemo(() => {
+    const files = photoStorageUrls.map(file => ({ ...file, isMissing: false }));
+    const isOptimized = ({ url }: { url: string }) =>
+      Boolean(getFileNamePartsFromStorageUrl(url).fileModifier);
+    if (!url || !files.some(isOptimized)) { return files; }
+    const { urlBase, fileNameBase } = getFileNamePartsFromStorageUrl(url);
+    const optimizedFiles = OPTIMIZED_FILE_SIZES.map(({ suffix }) => {
+      const fileName = getOptimizedFileName({ fileNameBase, suffix });
+      return files.find(file =>
+        getFileNamePartsFromStorageUrl(file.url).fileName === fileName) ?? {
+        url: getOptimizedUrl({ urlBase, fileNameBase, suffix }),
+        fileName,
+        size: undefined,
+        isMissing: !optimizedGeneratedAtOverride,
+      };
+    });
+    return [
+      ...files.filter(file => !isOptimized(file)),
+      ...optimizedFiles,
+      ...files.filter(file =>
+        isOptimized(file) && !optimizedFiles.includes(file)),
+    ];
+  }, [url, photoStorageUrls, optimizedGeneratedAtOverride]);
+
+  // Saved size is shown when blur data has been regenerated
+  const getBlurDataNote = () => {
+    const saved = initialPhotoForm.blurData;
+    const current = formData.blurData;
+    if (!current) {
+      return saved ? formatBlurDataSize(saved) : undefined;
+    }
+    const isDifferent = saved && Math.abs(current.length - saved.length) >
+      Math.max(BLUR_DATA_SIZE_MARGIN_BYTES, saved.length * 0.05);
+    return isDifferent
+      ? `${formatBlurDataSize(saved)} → ` +
+        `${formatBlurDataSize(current)} on save`
+      : formatBlurDataSize(current);
+  };
+
   const regenerateOptimizedFiles = useCallback(() => {
     if (!formData.id) { return; }
     setIsRegeneratingOptimized(true);
@@ -443,10 +494,7 @@ export default function PhotoForm({
         case 'blurData':
           return shouldDebugImageFallbacks && type === 'edit' && formData.url
             ? <UpdateBlurDataButton
-              photoUrl={getOptimizedPhotoUrlForManipulation(
-                formData.url,
-                IS_PREVIEW,
-              )}
+              photoUrl={formData.url}
               onUpdatedBlurData={blurData =>
                 setFormData(data => ({ ...data, blurData }))}
             />
@@ -465,16 +513,22 @@ export default function PhotoForm({
           : photoStorageUrls.length > 1
             ? <SmallDisclosure label={
               <span className="inline-flex items-center gap-1.5">
-                <TbFiles className={clsx(
-                  'shrink-0 text-[16px]',
-                  'translate-[-1px] translate-y-[0.5px]',
-                  'text-medium',
-                )} />
+                {photoStorageFiles.some(({ isMissing }) => isMissing)
+                  ? <TiWarningOutline size={16} className={clsx(
+                    'shrink-0',
+                    'translate-[-1px] translate-y-[0.5px]',
+                    'text-warning',
+                  )} />
+                  : <TbFiles className={clsx(
+                    'shrink-0 text-[16px]',
+                    'translate-[-1px] translate-y-[0.5px]',
+                    'text-medium',
+                  )} />}
                 Optimized file set
               </span>
             }>
               <div className="space-y-1">
-                {photoStorageUrls.map(({ url, size }) => {
+                {photoStorageFiles.map(({ url, size, isMissing }) => {
                   const {
                     fileName,
                     fileModifier,
@@ -490,18 +544,31 @@ export default function PhotoForm({
                         color="dim"
                         className="shrink-0 translate-y-[1px]"
                       />
-                      : <TbPhoto className={clsx(
-                        'shrink-0 translate-y-[1px] text-medium',
-                      )} />}
-                    <Link
-                      href={url}
-                      target="_blank"
-                      className="truncate"
-                    >
-                      {fileName}
-                    </Link>
+                      : isMissing
+                        ? <TiWarningOutline
+                          size={16}
+                          className={clsx(
+                            'shrink-0 -mx-px translate-y-[1px] text-medium',
+                          )}
+                        />
+                        : <TbPhoto className={clsx(
+                          'shrink-0 translate-y-[1px] text-medium',
+                        )} />}
+                    {isMissing
+                      ? <span className="truncate">
+                        {fileName}
+                      </span>
+                      : <Link
+                        href={url}
+                        target="_blank"
+                        className="truncate"
+                      >
+                        {fileName}
+                      </Link>}
                     <span className="shrink-0 whitespace-nowrap text-dim">
-                      {isOptimized && isRegeneratingOptimized ? '—' : size}
+                      {isOptimized && isRegeneratingOptimized
+                        ? '—'
+                        : isMissing ? 'Missing' : size ?? '—'}
                       {/* Show dimensions for original file when available */}
                       {!isOptimized && formData.width && formData.height &&
                         ` @ ${formData.width}×${formData.height}`}
@@ -511,7 +578,7 @@ export default function PhotoForm({
                 <div className={clsx(
                   'flex items-center justify-between gap-2',
                   'mt-2 -ml-2 px-2 py-1.5',
-                  'rounded-lg bg-extra-dim',
+                  'border-t border-dim',
                 )}>
                   {optimizedGeneratedAt &&
                     <span className="text-medium">
@@ -812,12 +879,10 @@ export default function PhotoForm({
                     // eslint-disable-next-line @stylistic/max-len
                     const fieldProps: ComponentProps<typeof FieldsetWithStatus> = {
                       id: key,
-                      label: label + (
-                        key === 'blurData' && shouldDebugImageFallbacks
-                          ? ` (${(formData[key] ?? '').length} chars.)`
-                          : ''
-                      ),
-                      note,
+                      label,
+                      note: key === 'blurData'
+                        ? getBlurDataNote() ?? note
+                        : note,
                       noteShort,
                       error: formErrors[key],
                       value: staticValue ?? formData[key] ?? '',

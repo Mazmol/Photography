@@ -271,6 +271,8 @@ export const BLUR_ENABLED =
   process.env.NEXT_PUBLIC_DISABLE_BLUR !== '1' &&
   // Legacy environment variable
   process.env.NEXT_PUBLIC_BLUR_DISABLED !== '1';
+export const LIBRARY_FOLDER_PLACEHOLDER_BLUR =
+  process.env.NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR === '1';
 
 // AI
 
@@ -388,6 +390,8 @@ export const SHOW_TAKEN_AT_TIME =
   process.env.NEXT_PUBLIC_HIDE_TAKEN_AT_TIME !== '1';
 export const SHOW_TEMPLATE_ATTRIBUTION =
   process.env.NEXT_PUBLIC_HIDE_TEMPLATE_ATTRIBUTION !== '1';
+export const SHOW_ADMIN_NAV_UPDATE_INDICATOR =
+  process.env.NEXT_PUBLIC_HIDE_ADMIN_NAV_UPDATE_INDICATOR !== '1';
 
 // GRID
 
@@ -535,6 +539,7 @@ export const APP_CONFIGURATION = {
   hasImageQuality: Boolean(process.env.NEXT_PUBLIC_IMAGE_QUALITY),
   imageQuality: IMAGE_QUALITY,
   isBlurEnabled: BLUR_ENABLED,
+  isLibraryFolderPlaceholderBlurEnabled: LIBRARY_FOLDER_PLACEHOLDER_BLUR,
   // AI
   isVercelDeployment: IS_VERCEL_DEPLOYMENT,
   hasOpenaiSecretKey: Boolean(OPENAI_SECRET_KEY),
@@ -582,6 +587,7 @@ export const APP_CONFIGURATION = {
   showZoomControls: SHOW_ZOOM_CONTROLS,
   showTakenAtTimeHidden: SHOW_TAKEN_AT_TIME,
   showRepoLink: SHOW_TEMPLATE_ATTRIBUTION,
+  showAdminNavUpdateIndicator: SHOW_ADMIN_NAV_UPDATE_INDICATOR,
   // Grid
   isGridHomepageEnabled: GRID_HOMEPAGE_ENABLED,
   isMasonryGridEnabled: MASONRY_GRID_ENABLED,

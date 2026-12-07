@@ -27,6 +27,7 @@ import { PhotoFormData } from '@/photo/form';
 import FieldsetVisibility from '@/photo/visibility/FieldsetVisibility';
 import { Albums } from '@/album';
 import FieldsetAlbum from '@/album/FieldsetAlbum';
+import useWakeLock from '@/utility/useWakeLock';
 
 const UPLOAD_BATCH_SIZE = 2;
 
@@ -55,6 +56,8 @@ export default function AdminBatchUploadActions({
 }) {
   const { updateAdminData } = useAppState();
 
+  useWakeLock(isAdding);
+
   const [showBulkSettings, setShowBulkSettings] = useState(false);
   const [tagErrorMessage, setTagErrorMessage] = useState('');
   const [formData, setFormData] = useState<Partial<PhotoFormData>>({});
@@ -74,6 +77,7 @@ export default function AdminBatchUploadActions({
     isFinalBatch: boolean,
   ) => {
     const { tags, favorite, excludeFromFeeds, hidden } = formData;
+    const attemptedUrls = new Set<string>();
     try {
       const stream = await addUploadsAction({
         uploadUrls: urls,
@@ -90,6 +94,7 @@ export default function AdminBatchUploadActions({
         shouldRevalidateAllKeysAndPaths: isFinalBatch,
       });
       for await (const data of readStreamableValue(stream)) {
+        if (data?.url) { attemptedUrls.add(data.url); }
         setButtonText(
           `Adding ${addedUploadCount.current + 1} of ${uploadUrls.length}`,
         );
@@ -122,11 +127,14 @@ export default function AdminBatchUploadActions({
           return Math.max(current, updatedProgress);
         });
       }
+      // Batches stop early when over their time budget
+      return urls.filter(url => !attemptedUrls.has(url));
     } catch (e: any) {
       setIsAdding(false);
       setButtonText('Try Again');
       setAddingProgress(undefined);
       setActionErrorMessage(e);
+      return [];
     }
   };
 
@@ -212,11 +220,15 @@ export default function AdminBatchUploadActions({
                         .splice(0, UPLOAD_BATCH_SIZE);
                       const nextTitles = titlesToAdd
                         .splice(0, UPLOAD_BATCH_SIZE);
-                      await addUploadUrls(
+                      const skippedUrls = await addUploadUrls(
                         nextBatch,
                         nextTitles,
                         uploadsToAdd.length === 0,
                       );
+                      skippedUrls.toReversed().forEach(url => {
+                        uploadsToAdd.unshift(url);
+                        titlesToAdd.unshift(nextTitles[nextBatch.indexOf(url)]);
+                      });
                     }
                     setButtonText('Complete');
                     setAddingProgress(1);

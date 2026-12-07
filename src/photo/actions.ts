@@ -52,7 +52,7 @@ import {
   pathForTag,
 } from '@/app/path';
 import {
-  blurImageFromUrl,
+  blurImageForPhotoUrl,
   convertFormDataToPhotoDbInsertAndLookupRecipeTitle,
   deletePhotoAndFiles,
   extractImageDataFromBlobPath,
@@ -74,6 +74,7 @@ import { createStreamableValue } from '@ai-sdk/rsc';
 import {
   convertUploadToPhoto,
   storeOptimizedPhotosForUrl,
+  storeOptimizedPhotosForUrlIfMissing,
 } from './storage/server';
 import { UrlAddStatus } from '@/admin/AdminUploadsClient';
 import { after } from 'next/server';
@@ -153,6 +154,14 @@ export const addUploadAction = async (args: Parameters<typeof addUpload>[0]) =>
     await addUpload(args);
   });
 
+// Batches stop starting new photos past this point, leaving
+// headroom within `maxDuration` (60s) for large originals,
+// and clients resubmit whatever wasn't processed
+const BATCH_TIME_BUDGET_MS = 30_000;
+
+const isBatchOverTimeBudget = (startedAt: number) =>
+  Date.now() - startedAt > BATCH_TIME_BUDGET_MS;
+
 export const addUploadsAction = async ({
   uploadUrls,
   uploadTitles,
@@ -199,9 +208,12 @@ export const addUploadsAction = async ({
       ? await createAlbumsAndGetIds(albumTitles)
       : [];
 
+    const startedAt = Date.now();
+
     (async () => {
       try {
         for (const [index, url] of uploadUrls.entries()) {
+          if (index > 0 && isBatchOverTimeBudget(startedAt)) { break; }
           currentUploadUrl = url;
           progress = 0;
           const title = uploadTitles[index];
@@ -262,6 +274,11 @@ export const updatePhotoAction = async (
         urlToDelete = photo.url;
         photo.url = url;
       }
+    } else {
+      await storeOptimizedPhotosForUrlIfMissing(photo.url)
+        .catch(e => console.log(
+          `Error storing missing optimized files for ${photo.url}`, e,
+        ));
     }
 
     await updatePhoto(photo)
@@ -645,6 +662,8 @@ const syncPhoto = async (
           urlToDelete = photo.url;
           photo.url = url;
         }
+      } else if (fileBytes) {
+        await storeOptimizedPhotosForUrlIfMissing(photo.url, fileBytes);
       }
 
       const {
@@ -672,6 +691,10 @@ const syncPhoto = async (
           isOmRecipeData(parseRecipeData(formDataFromExif.recipeData))) &&
           (field === 'recipeData' || field === 'recipeTitle')) {
           // OM settings always reflect the current source image.
+          return;
+        }
+        if (field === 'blurData' && value) {
+          // Blur data is derived from pixels, so always refreshed
           return;
         }
         const existingValue =
@@ -721,12 +744,20 @@ export const syncPhotosAction = async (photosToSync: {
   onlySyncColorData?: boolean,
 }[]) =>
   runAuthenticatedAdminServerAction(async () => {
+    const startedAt = Date.now();
+    const syncedPhotoIds: string[] = [];
     for (const { photoId, onlySyncColorData } of photosToSync) {
+      if (
+        syncedPhotoIds.length > 0 &&
+        isBatchOverTimeBudget(startedAt)
+      ) { break; }
       await (onlySyncColorData
         ? storeColorDataForPhotoAction(photoId)
         : syncPhoto(photoId, { isBatch: true }));
+      syncedPhotoIds.push(photoId);
     }
     revalidateAllKeysAndPaths();
+    return syncedPhotoIds;
   });
 
 export const clearCacheAction = async () =>
@@ -746,7 +777,7 @@ export const streamAiImageQueryAction = async (
   });
 
 export const getImageBlurAction = async (url: string) =>
-  runAuthenticatedAdminServerAction(() => blurImageFromUrl(url));
+  runAuthenticatedAdminServerAction(() => blurImageForPhotoUrl(url));
 
 // Batch actions
 

@@ -93,6 +93,7 @@ export default function AdminAppConfigurationClient({
   hasImageQuality,
   imageQuality,
   isBlurEnabled,
+  isLibraryFolderPlaceholderBlurEnabled,
   // AI
   isVercelDeployment,
   hasOpenaiSecretKey,
@@ -130,6 +131,7 @@ export default function AdminAppConfigurationClient({
   showZoomControls,
   showTakenAtTimeHidden,
   showRepoLink,
+  showAdminNavUpdateIndicator,
   // Grid
   isGridHomepageEnabled,
   isMasonryGridEnabled,
@@ -737,7 +739,21 @@ export default function AdminAppConfigurationClient({
             Set environment variable to {'"1"'} to prevent
             image blur data being stored and displayed
             {renderEnvVars(['NEXT_PUBLIC_DISABLE_BLUR'])}
-          </ChecklistRow> 
+          </ChecklistRow>
+          <ChecklistRow
+            title="Library folder blur"
+            status={isLibraryFolderPlaceholderBlurEnabled}
+            optional
+          >
+            Set environment variable to {'"1"'} to show blur
+            placeholders on {renderLink(PATH_LIBRARY)} folder
+            preview photos. Increases ISR page size and may
+            exceed Vercel&apos;s ~19MB limit on large catalogs,
+            especially with out-of-date blur data
+            {renderEnvVars([
+              'NEXT_PUBLIC_LIBRARY_FOLDER_PLACEHOLDER_BLUR',
+            ])}
+          </ChecklistRow>
         </>;
       case 'Categories':
         return <>
@@ -934,6 +950,15 @@ export default function AdminAppConfigurationClient({
             Set environment variable to {'"1"'} to
             hide {'\"made with exif-photo-blog\"'} references
             {renderEnvVars(['NEXT_PUBLIC_HIDE_TEMPLATE_ATTRIBUTION'])}
+          </ChecklistRow>
+          <ChecklistRow
+            title="Show admin nav update indicator"
+            status={showAdminNavUpdateIndicator}
+            optional
+          >
+            Set environment variable to {'"1"'} to hide the blue
+            indicator on the admin nav arrow when photos need updates
+            {renderEnvVars(['NEXT_PUBLIC_HIDE_ADMIN_NAV_UPDATE_INDICATOR'])}
           </ChecklistRow>
         </>;
       case 'Grid':

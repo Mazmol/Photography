@@ -18,9 +18,11 @@ import {
   OPTIMIZED_FILE_SIZES,
   OptimizedSuffix,
   PREFIX_PHOTO,
+  resolveOptimizedPhotoUrlForSize,
 } from './optimized';
+import { IS_PREVIEW } from '@/app/config';
 
-export { resolveOptimizedPhotoUrlForSize } from './optimized';
+export { resolveOptimizedPhotoUrlForSize };
 
 const PREFIX_UPLOAD = 'upload';
 
@@ -30,6 +32,7 @@ const OPTIMIZED_SUFFIX_DEFAULT: OptimizedSuffix = 'md';
 
 export const getOptimizedPhotoFileMeta = (fileNameBase: string) =>
   OPTIMIZED_FILE_SIZES.map(({ suffix, ...rest }) => ({
+    withoutEnlargement: false,
     ...rest,
     fileName: getOptimizedFileName({ fileNameBase, suffix }),
   }));
@@ -83,13 +86,29 @@ export const getOptimizedPhotoUrl = (
     : getOptimizedUrl({ urlBase, fileNameBase, suffix });
 };
 
-// Generate small, low-bandwidth images for quick manipulations such as
-// generating blur data or image thumbnails for AI text generation
-export const getOptimizedPhotoUrlForManipulation = (
-  imageUrl: string,
-  addBypassSecret?: boolean,
-) =>
-  getOptimizedPhotoUrl({ imageUrl, addBypassSecret, size: 640 });
+const IMAGE_WIDTH_MANIPULATION = 640;
+
+// Fetch small, low-bandwidth images for quick manipulations such as
+// generating blur data or image thumbnails for AI text generation.
+// Originals are never fetched through `next/image`,
+// which rejects large sources on some platforms.
+export const fetchPhotoImageForManipulation = async (
+  url: string,
+): Promise<ArrayBuffer> => {
+  const optimizedUrl =
+    resolveOptimizedPhotoUrlForSize(url, IMAGE_WIDTH_MANIPULATION);
+  if (optimizedUrl) {
+    const response = await fetch(optimizedUrl).catch(() => undefined);
+    if (response?.ok) { return response.arrayBuffer(); }
+  }
+  // Fall back to `next/image` for photos without optimized files
+  const nextImageUrl = getOptimizedPhotoUrl({
+    imageUrl: url,
+    addBypassSecret: IS_PREVIEW,
+    size: IMAGE_WIDTH_MANIPULATION,
+  });
+  return fetch(decodeURIComponent(nextImageUrl)).then(res => res.arrayBuffer());
+};
 
 export const getOptimizedPhotoUrlForSuffix = (
   url: string,
@@ -105,12 +124,19 @@ const getTestOptimizedPhotoUrl = (url: string) =>
 export const doesPhotoUrlHaveOptimizedFiles = async (url: string) =>
   fetch(getTestOptimizedPhotoUrl(url)).then(res => res.ok);
 
+export const doesPhotoUrlHaveLargestOptimizedFile = async (url: string) =>
+  fetch(
+    getOptimizedPhotoUrlForSuffix(url, OPTIMIZED_FILE_SIZES.at(-1)!.suffix),
+    { method: 'HEAD' },
+  ).then(res => res.ok);
+
 export const getStorageUrlsForPhoto = async ({ url }: Photo) => {
   const getSortScoreForUrl = (url: string) => {
     const { fileNameBase } = getFileNamePartsFromStorageUrl(url);
     if (fileNameBase.endsWith('-sm')) { return 1; }
     if (fileNameBase.endsWith('-md')) { return 2; }
     if (fileNameBase.endsWith('-lg')) { return 3; }
+    if (fileNameBase.endsWith('-xl')) { return 4; }
     return 0;
   };
 

@@ -109,7 +109,9 @@ export default function ImageInput({
                     )}
                   </ResponsiveText>
                   : appText.admin.uploading
-                : appText.admin.uploadPhotos}
+                : <ResponsiveText shortText={appText.admin.upload}>
+                  {appText.admin.uploadPhotos}
+                </ResponsiveText>}
             </ProgressButton>}
           <input
             ref={inputRef}
@@ -205,7 +207,7 @@ export default function ImageInput({
                   }
                 } catch (error) {
                   if (!isAbortError(error)) {
-                    throw error;
+                    console.error(error);
                   }
                 } finally {
                   if (abortSignal?.aborted && inputRef.current) {
