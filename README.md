@@ -40,6 +40,7 @@ _Submit your site as an example by [opening an issue](https://github.com/sambeck
 📋&nbsp;&nbsp;Contents
 -
 - [Installation](#installation)
+- [Apple Shortcut upload](#apple-shortcut-upload)
 - [Receiving updates](#receiving-updates)
 - [Local development](#local-development)
 - [Customization](#customization)
@@ -75,6 +76,20 @@ _Submit your site as an example by [opening an issue](https://github.com/sambeck
 2. Click "Upload Photos"
 3. Add optional title
 4. Click "Create"
+
+### Apple Shortcut upload
+
+After the site is running, you can upload from iPhone, iPad, or Mac with the **Upload to Photo Blog** shortcut in [`shortcuts/Upload to Photo Blog.shortcut`](shortcuts/Upload%20to%20Photo%20Blog.shortcut).
+
+1. Open that file on the Apple device and add the shortcut.
+2. When Shortcuts asks, enter:
+   - Site URL, for example `https://mahir.photos`
+   - Admin email (`ADMIN_EMAIL`), with the same capital letters as the site
+   - Admin password (`ADMIN_PASSWORD`)
+3. Allow Photos and network access.
+4. Share one or more photos to **Upload to Photo Blog**, or run the shortcut and pick photos. Optional title and comma-separated tags can be entered for the batch.
+
+On iPhone, check that the keyboard did not capitalize the first letter of the email. The site compares the email exactly. Uploads default to Private, so review them in `/admin` before publishing. More detail is in [shortcuts/README.md](shortcuts/README.md).
 
 🔄&nbsp;&nbsp;Receiving updates
 -
@@ -180,7 +195,7 @@ Requires Node.js v22 or later. Works with Vercel Blob, S3, Cloudflare R2, or Min
 
 Uploads are private by default (`--visibility default` sets the same options as the admin photo form) and not idempotent: use `list` to check the result before retrying an uncertain upload.
 
-See [script notes](scripts/README.md) for details.
+See [script notes](scripts/README.md) for details. iPhone, iPad, and Mac can also upload with the [Apple Shortcut](#apple-shortcut-upload).
 
 ### Categories
 - `NEXT_PUBLIC_CATEGORY_VISIBILITY`
