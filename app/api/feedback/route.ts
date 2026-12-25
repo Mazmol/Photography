@@ -2,7 +2,7 @@ import { signedIn } from "../../../lib/auth";
 import { FeedbackError, getFeedback } from "../../../lib/feedback";
 import { take, today } from "../../../lib/limits";
 
-export const maxDuration = 120;
+export const maxDuration = 60; // the most Vercel's free plan allows
 const MAX = 4_000_000; // stays under Vercel's 4.5 MB request limit
 
 export async function POST(req: Request) {
