@@ -343,6 +343,28 @@
         padding: 24px;
         color: #101828;
       }
+      .still .hint {
+        display: none !important;
+      }
+      .still #wait {
+        place-items: end center;
+        padding: 16px;
+      }
+      .still #wait img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .still #wait p {
+        position: relative;
+        padding: 2px 9px;
+        border-radius: 6px;
+        background: var(--tag);
+        color: var(--ink);
+        font-size: 13px;
+      }
       #panel {
         position: absolute;
         right: 0;
@@ -1084,7 +1106,14 @@
           if (!window.THREE) throw 0;
           const T = THREE,
             V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-          const R = new T.WebGLRenderer({ antialias: true, alpha: true });
+          const create = (antialias) => new T.WebGLRenderer({ antialias, alpha: true });
+          let R;
+          try {
+            R = create(true);
+          } catch {
+            /* smoothing takes more memory, so try again without it */
+            R = create(false);
+          }
           R.outputEncoding = T.sRGBEncoding;
           R.shadowMap.enabled = true;
           R.shadowMap.type = T.VSMShadowMap;
@@ -3579,9 +3608,21 @@
             .then(() => redraw.forEach((f) => f()))
             .catch(() => {});
         } catch (err) {
+          /* no 3D: show a picture of the desk. The list and item details still work */
           console.error(err);
-          $('wait').textContent =
-            'The 3D view can’t run in this browser. The full list below has everything.';
+          stage.querySelector('canvas')?.remove();
+          $('sets').remove();
+          $('tags').remove();
+          stage.classList.add('still');
+          const reason = !window.THREE
+            ? 'The 3D view didn’t load. Try reloading the page.'
+            : /WebGL/.test(err.message)
+              ? 'The 3D view needs WebGL, which is off or blocked in this browser.'
+              : 'The 3D view stopped working.';
+          $('wait').innerHTML = `<picture>
+            <source media="(max-width: 699px)" srcset="/kit/still-tall.webp">
+            <img src="/kit/still-wide.webp" alt="The kit laid out on a desk, seen from above">
+          </picture><p>${reason}</p>`;
         }
       }
     </script>

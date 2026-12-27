@@ -7,6 +7,7 @@ An interactive "What's in my bag" page at `/kit`. Its content is edited at `/adm
 | `public/kit/content.json` | Starting content, used until the first save in admin |
 | `public/kit/index.html` | Page styles, desk layout and 3D |
 | `public/kit/three.r128.min.js` | Three.js. The page relies on r128, so don't upgrade it on its own |
+| `public/kit/still-*.webp` | Shown instead of the 3D when WebGL isn't available |
 | `public/kit/share.jpg` | Link preview image, 1200 × 630 |
 | `app/kit/route.ts` | Adds the content to the HTML and serves it |
 | `src/kit` | Admin form, and the `kit` table in Postgres |
