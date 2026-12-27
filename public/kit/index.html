@@ -43,21 +43,56 @@
       }
       :root {
         color-scheme: light dark;
-        --bg: light-dark(#cfccc8, #1d1b1a);
-        --card: light-dark(#fff, #262321);
-        --ink: light-dark(#1d1b1a, #f5f2ef);
-        --soft: light-dark(#4b4744, #bdb6b0);
-        --dim: light-dark(#54504c, #a39c95);
-        --line: light-dark(#aba6a1, #3d3835);
-        --lift: light-dark(#e6e4e1, #2f2b29);
-        --tag: light-dark(#fff, #1d1b1a);
+        --bg: #cfccc8;
+        --card: #fff;
+        --ink: #1d1b1a;
+        --soft: #4b4744;
+        --dim: #54504c;
+        --line: #aba6a1;
+        --lift: #e6e4e1;
+        --tag: #fff;
         --accent: #edb51c;
         --on: #1d1b1a;
+        --paper: #fff;
+        --paper-line: #dedad6;
+        --paper-lift: #efecea;
+        --footer: #1d1b1a;
+      }
+      /* Written out twice because light-dark() needs Safari 17.5 */
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #1d1b1a;
+          --card: #262321;
+          --ink: #f5f2ef;
+          --soft: #bdb6b0;
+          --dim: #a39c95;
+          --line: #3d3835;
+          --lift: #2f2b29;
+          --tag: #1d1b1a;
+          --paper: #1d1b1a;
+          --paper-line: #3d3835;
+          --paper-lift: #332f2c;
+          --footer: #131110;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #1d1b1a;
+        --card: #262321;
+        --ink: #f5f2ef;
+        --soft: #bdb6b0;
+        --dim: #a39c95;
+        --line: #3d3835;
+        --lift: #2f2b29;
+        --tag: #1d1b1a;
+        --paper: #1d1b1a;
+        --paper-line: #3d3835;
+        --paper-lift: #332f2c;
+        --footer: #131110;
       }
       .paper,
       #panel {
-        --line: light-dark(#dedad6, #3d3835);
-        --lift: light-dark(#efecea, #332f2c);
+        --line: var(--paper-line);
+        --lift: var(--paper-lift);
       }
       :root[data-theme='light'] {
         color-scheme: light;
@@ -308,6 +343,28 @@
         padding: 24px;
         color: #101828;
       }
+      .still .hint {
+        display: none !important;
+      }
+      .still #wait {
+        place-items: end center;
+        padding: 16px;
+      }
+      .still #wait img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .still #wait p {
+        position: relative;
+        padding: 2px 9px;
+        border-radius: 6px;
+        background: var(--tag);
+        color: var(--ink);
+        font-size: 13px;
+      }
       #panel {
         position: absolute;
         right: 0;
@@ -519,7 +576,7 @@
         }
       }
       .paper {
-        background: light-dark(#fff, #1d1b1a);
+        background: var(--paper);
         border-top: 1px solid var(--line);
       }
       .list {
@@ -567,7 +624,7 @@
         --ink: #f5f2ef;
         --dim: #a8a19a;
         --line: #45403c;
-        background: light-dark(#1d1b1a, #131110);
+        background: var(--footer);
       }
       footer .wrap {
         display: flex;
@@ -670,7 +727,8 @@
       /*KIT_CONTENT*/
     </script>
     <script>
-      {
+      (() => {
+        'use strict';
         /* Desk layout.
    Names, notes, specs, prices and links are not here: they are in content.json, or edited at /admin/kit.
    This is only how each item sits on the desk. An item that isn't listed here just shows in the list.
@@ -817,7 +875,6 @@
           hover = null,
           lastBtn = null,
           peek = null,
-          start3d = () => {},
           ready = false;
 
         function show(id, from) {
@@ -1045,11 +1102,19 @@
           if (e.key === 'ArrowLeft') step(-1);
         });
 
-        try {
+        /* Functions stay out of blocks: Safari 17.0 loses their outer variables otherwise */
+        function start() {
           if (!window.THREE) throw 0;
           const T = THREE,
             V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-          const R = new T.WebGLRenderer({ antialias: true, alpha: true });
+          const create = (antialias) => new T.WebGLRenderer({ antialias, alpha: true });
+          let R;
+          try {
+            R = create(true);
+          } catch {
+            /* smoothing takes more memory, so try again without it */
+            R = create(false);
+          }
           R.outputEncoding = T.sRGBEncoding;
           R.shadowMap.enabled = true;
           R.shadowMap.type = T.VSMShadowMap;
@@ -3543,12 +3608,28 @@
           Promise.all([400, 500, 600].map((w) => document.fonts.load(w + ' 40px "IBM Plex Mono"')))
             .then(() => redraw.forEach((f) => f()))
             .catch(() => {});
-        } catch (err) {
-          console.error(err);
-          $('wait').textContent =
-            'The 3D view can’t run in this browser. The full list below has everything.';
         }
-      }
+
+        try {
+          start();
+        } catch (err) {
+          /* no 3D: show a picture of the desk. The list and item details still work */
+          console.error(err);
+          stage.querySelector('canvas')?.remove();
+          $('sets').remove();
+          $('tags').remove();
+          stage.classList.add('still');
+          const reason = !window.THREE
+            ? 'The 3D view didn’t load. Try reloading the page.'
+            : /WebGL/.test(err.message)
+              ? 'The 3D view needs WebGL, which is off or blocked in this browser.'
+              : 'The 3D view stopped working.';
+          $('wait').innerHTML = `<picture>
+            <source media="(max-width: 699px)" srcset="/kit/still-tall.webp">
+            <img src="/kit/still-wide.webp" alt="The kit laid out on a desk, seen from above">
+          </picture><p>${reason}</p>`;
+        }
+      })();
     </script>
   </body>
 </html>
