@@ -727,7 +727,8 @@
       /*KIT_CONTENT*/
     </script>
     <script>
-      {
+      (() => {
+        'use strict';
         /* Desk layout.
    Names, notes, specs, prices and links are not here: they are in content.json, or edited at /admin/kit.
    This is only how each item sits on the desk. An item that isn't listed here just shows in the list.
@@ -874,7 +875,6 @@
           hover = null,
           lastBtn = null,
           peek = null,
-          start3d = () => {},
           ready = false;
 
         function show(id, from) {
@@ -1102,7 +1102,8 @@
           if (e.key === 'ArrowLeft') step(-1);
         });
 
-        try {
+        /* Functions stay out of blocks: Safari 17.0 loses their outer variables otherwise */
+        function start() {
           if (!window.THREE) throw 0;
           const T = THREE,
             V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -3607,6 +3608,10 @@
           Promise.all([400, 500, 600].map((w) => document.fonts.load(w + ' 40px "IBM Plex Mono"')))
             .then(() => redraw.forEach((f) => f()))
             .catch(() => {});
+        }
+
+        try {
+          start();
         } catch (err) {
           /* no 3D: show a picture of the desk. The list and item details still work */
           console.error(err);
@@ -3624,7 +3629,7 @@
             <img src="/kit/still-wide.webp" alt="The kit laid out on a desk, seen from above">
           </picture><p>${reason}</p>`;
         }
-      }
+      })();
     </script>
   </body>
 </html>
