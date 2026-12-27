@@ -4,8 +4,8 @@
       "id": "sling",
       "name": "Everyday sling",
       "label": "",
-      "role": "The bag",
-      "note": "The small stuff lives in here, so it never gets left on a table.",
+      "role": "Bag",
+      "note": "Holds the SSD, SD cards and spare battery.",
       "spec": [],
       "shops": [],
       "checked": "",
@@ -18,7 +18,7 @@
       "name": "Samsung T7, 1 TB",
       "label": "Samsung T7",
       "role": "Portable SSD, in the bag",
-      "note": "Every shoot gets copied here before the cards are wiped.",
+      "note": "Backup drive for photos.",
       "spec": [
         [
           "Capacity",
@@ -63,7 +63,7 @@
       "name": "SanDisk Extreme PRO 128 GB",
       "label": "SD cards",
       "role": "SD cards × 2, in the bag",
-      "note": "Always two, so there’s a spare when one fills up.",
+      "note": "Two of these, kept in the sling.",
       "spec": [
         [
           "Capacity",
@@ -107,8 +107,8 @@
       "id": "cells",
       "name": "Sony NP-FW50 battery",
       "label": "Battery",
-      "role": "Spare camera battery, in the bag",
-      "note": "A charged spare, so a flat battery never ends the shoot.",
+      "role": "Spare battery, in the bag",
+      "note": "Spare for the a6400.",
       "spec": [
         [
           "Fits",
@@ -145,7 +145,7 @@
       "name": "Sony a6400",
       "label": "",
       "role": "Main camera",
-      "note": "My main camera, for landscapes, portraits and the odd abstract.",
+      "note": "My main camera. Mostly landscapes and portraits, some abstract.",
       "spec": [
         [
           "Sensor",
@@ -189,8 +189,8 @@
       "id": "lens",
       "name": "Sony 16–50 mm lens",
       "label": "16–50 mm",
-      "role": "Everyday zoom",
-      "note": "Small enough to leave on the camera, wide enough for landscapes, long enough for portraits.",
+      "role": "Zoom lens",
+      "note": "The only lens I use on the a6400 for now.",
       "spec": [
         [
           "Aperture",
@@ -235,7 +235,7 @@
       "name": "Anker MagGo 10K",
       "label": "Anker MagGo",
       "role": "Magnetic power bank",
-      "note": "Snaps to the back of the phone, no cable needed, and the fold-out stand props it up.",
+      "note": "Attaches to the back of the phone and charges it from there.",
       "spec": [
         [
           "Capacity",
@@ -270,8 +270,8 @@
       "id": "earbuds",
       "name": "AirPods Pro 3",
       "label": "AirPods Pro",
-      "role": "Audio",
-      "note": "For edits on the train and checking sound on location.",
+      "role": "Earbuds",
+      "note": "",
       "spec": [
         [
           "Noise cancelling",
@@ -312,7 +312,7 @@
       "name": "UGREEN Uno cable",
       "label": "Uno cable",
       "role": "USB-C cable",
-      "note": "One cable for the tablet, phone and power bank, and the little screen shows it’s charging.",
+      "note": "USB-C at both ends, with a small charging display.",
       "spec": [
         [
           "Power",
@@ -347,8 +347,8 @@
       "id": "tablet",
       "name": "iPad mini 6",
       "label": "",
-      "role": "Tablet, Pencil and folio",
-      "note": "Rough cuts, storyboards and client previews without opening a laptop.",
+      "role": "Tablet",
+      "note": "With the Pencil and a folio cover.",
       "spec": [
         [
           "Screen",
@@ -397,7 +397,7 @@
       "name": "iPhone 17 Pro",
       "label": "iPhone",
       "role": "Second camera",
-      "note": "My second camera, alongside the a6400.",
+      "note": "My second camera.",
       "spec": [
         [
           "Colour",
@@ -441,7 +441,7 @@
       "name": "DJI Mic Mini 2S",
       "label": "DJI Mic",
       "role": "Wireless mics",
-      "note": "Only comes out when I shoot video, which isn’t often.",
+      "note": "Only used when I shoot video, which isn’t often.",
       "spec": [
         [
           "In the kit",
@@ -485,8 +485,8 @@
       "id": "tripod",
       "name": "Pocket tripod",
       "label": "Tripod",
-      "role": "Support",
-      "note": "Folds down small enough to go wherever the bag goes. The camera clicks onto it with the plate.",
+      "role": "Folding tripod",
+      "note": "The camera attaches to it with the plate.",
       "spec": [],
       "shops": [],
       "checked": "",
@@ -515,9 +515,9 @@
     },
     {
       "id": "ndkit",
-      "name": "K&F Concept ND kit, 49 mm",
+      "name": "K&F Concept ND kit, 49 mm",
       "label": "",
-      "role": "ND4, ND8, ND64 and ND1000, with a 40.5 to 49 mm step-up ring",
+      "role": "ND4, ND8, ND64 and ND1000",
       "note": "",
       "spec": [],
       "shops": [

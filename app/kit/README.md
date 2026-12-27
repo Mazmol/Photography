@@ -1,54 +1,42 @@
-# Kit page (`/kit`)
+# Kit page
 
-An interactive "What's in my bag" page. The page is one standalone HTML file; its content is edited at `/admin/kit`.
+An interactive "What's in my bag" page at `/kit`. Its content is edited at `/admin/kit`.
 
-| File | What it does |
+| File | Purpose |
 | --- | --- |
-| `/admin/kit` | **Edit names, notes, specs, prices, links and Shoot day here.** No deploy needed. |
-| `public/kit/content.json` | The starting content, used until the first save in admin |
-| `public/kit/index.html` | The page: styles, layout and 3D |
-| `public/kit/three.r128.min.js` | The 3D library. Leave it at r128: the code relies on that version. |
-| `public/kit/*.woff2` | IBM Plex Mono |
-| `public/kit/share.jpg` | Preview image when the link is shared, 1200 × 630 |
-| `app/kit/route.ts` | Puts the content into the HTML and serves it at `/kit` |
-| `src/kit` | The admin form, and saving to the `kit` table in Postgres |
+| `public/kit/content.json` | Starting content, used until the first save in admin |
+| `public/kit/index.html` | Page styles, desk layout and 3D |
+| `public/kit/three.r128.min.js` | Three.js. The page relies on r128, so don't upgrade it on its own |
+| `public/kit/share.jpg` | Link preview image, 1200 × 630 |
+| `app/kit/route.ts` | Adds the content to the HTML and serves it |
+| `src/kit` | Admin form, and the `kit` table in Postgres |
 
-Saved content wins over `content.json`. After the first save, editing an existing item in the file changes nothing on the site. Items newly added to the file still appear.
+Saved content overrides `content.json`. After the first save, changing an existing item in the file has no effect, but new items added to it still appear.
 
 ## Preview
 
-Run `npx serve public` from the repo root and add `/kit` to the address. Opening the file directly won't show the 3D.
+Run `npx serve public` and open `/kit`. This uses `content.json`, not the database.
 
-Pushing to `main` deploys it to mahir.photos/kit.
+## Add an item
 
-## Add or remove an item
+To add it to the list only, use "Add item" at `/admin/kit`.
 
-- **In the list:** use "Add item" at `/admin/kit`.
-- **On the desk too:** add it to `content.json` with a new `id` and `"place": "desk"`, then add the same `id` to `LAYOUT` in `index.html` with a 3D shape from `build`, plus `size`, `wide` and `tall`.
-- **Remove:** items added in admin can be removed there. Built-in ones can be hidden.
+To put it on the desk as well:
 
-If you switch to affiliate links, say so on the page and add `sponsored` to the links' `rel="noopener"`.
+1. Add it to `content.json` with a new `id` and `"place": "desk"`.
+2. Add a 3D model for it to `build` in `index.html`.
+3. Add the same `id` to `LAYOUT`, with `model`, `size`, `wide` and `tall`.
 
-## Move things
+## Layout
 
-Positions are in `LAYOUT` in `index.html`.
+- `wide` and `tall` are the desktop and phone positions, as `[x, z, turn]`. `x` goes right and `z` goes down.
+- `day` is the position for Shoot day.
+- Items in `ROW` space themselves, so their `x` is ignored.
+- `inside` puts an item in the bag, and `slot` is its place there.
+- The mics, the tablet and (on phones) the cable have no `day` position. If one is on Shoot day, the full layout is used.
 
-- `wide` is the desktop position and `tall` the phone one, as `[x, z, turn]`. Bigger `x` is further right, bigger `z` is further down.
-- `day` holds the positions for Shoot day.
-- Items in `ROW` (the top row) space themselves, so their `x` is ignored.
-- `inside:'sling'` puts an item in the bag, and `slot` is its place there.
+## Attachable parts
 
-## Shoot day
+`RIG` lists the parts that attach to the camera and phone. `need` is the part it attaches to, `home` is its attached position and `rest` is where it floats before that. An item's `rig` lists the parts it takes.
 
-Tick "Show on Shoot day" in admin. The mics, tablet and (on phones) the cable have no Shoot day position, so including one keeps the full layout.
-
-## Parts that attach
-
-`RIG` holds everything that fits onto the camera or phone. `need` is the part it attaches to, `home` is where it sits once fitted, and `rest` is where it floats before that. An item's `rig` list says which parts it takes.
-
-Each visitor's build is saved in their own browser, under `kit-build` and `kit-build-phone`.
-
-## House rules
-
-- The 3D shapes are original illustrations. Don't copy real product designs or logos.
-- Wex is the first choice of shop for camera gear.
+Visitors' builds are saved in their browser under `kit-build` and `kit-build-phone`.

@@ -5,12 +5,12 @@ import {
 } from '@/photo/cache';
 import {
   PATH_ADMIN_ALBUMS,
-  PATH_ADMIN_KIT,
   PATH_ADMIN_PHOTOS,
   PATH_ADMIN_RECIPES,
   PATH_ADMIN_TAGS,
   PATH_ADMIN_UPLOADS,
 } from '@/app/path';
+import { PATH_ADMIN_KIT } from '@/kit/path';
 import AdminNavClient from './AdminNavClient';
 import { getAppText } from '@/i18n/state/server';
 

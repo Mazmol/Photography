@@ -1,6 +1,5 @@
 'use client';
 
-import { PATH_KIT } from '@/app/path';
 import FieldsetWithStatus from '@/components/FieldsetWithStatus';
 import LoaderButton from '@/components/primitives/LoaderButton';
 import { toastSuccess, toastWarning } from '@/toast';
@@ -16,6 +15,7 @@ import {
 } from 'react-icons/fi';
 import { getKitItemError, isKitItemBuiltIn, KitItem, KitShop } from '.';
 import { saveKitItemsAction } from './actions';
+import { PATH_KIT } from './path';
 
 // Matches label styles
 const LEGEND_CLASS =
@@ -304,8 +304,8 @@ export default function AdminKitForm({
   return (
     <div className="space-y-6">
       <p className="text-dim">
-        New items appear in the full list. To sit on the 3D desk,
-        an item also needs a shape added in code.
+        New items are added to the full list only.
+        The 3D view needs a model added in code.
       </p>
       <ul className="divide-y divide-gray-200 dark:divide-gray-800">
         {items.map(renderItem)}
