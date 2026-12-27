@@ -1110,7 +1110,8 @@
           let R;
           try {
             R = create(true);
-          } catch {
+          } catch (e) {
+            window.__first = e.message + ' | ' + String(e.stack || '').split('\n').slice(0, 4).join(' < ');
             /* smoothing takes more memory, so try again without it */
             R = create(false);
           }
@@ -3623,6 +3624,74 @@
             <source media="(max-width: 699px)" srcset="/kit/still-tall.webp">
             <img src="/kit/still-wide.webp" alt="The kit laid out on a desk, seen from above">
           </picture><p>${reason}</p>`;
+          /* DEBUG ONLY: this branch is for finding the Safari 17 error */
+          const out = [];
+          const say = (k, v) => out.push(k + ': ' + v);
+          const attempt = (k, f) => {
+            try {
+              const v = f();
+              say(k, v === undefined ? 'ok' : v);
+            } catch (e) {
+              say(k, 'FAILED ' + (e && e.message) + ' | ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' < '));
+            }
+          };
+          const site = (t) => String(t || '').replaceAll(location.origin, '');
+          say('error', (err && err.name) + ': ' + (err && err.message));
+          say('stack', site(err && err.stack).split('\n').slice(0, 7).join('\n   '));
+          say('first try', window.__first || 'no error');
+          say('browser', navigator.userAgent);
+          say('screen', innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio);
+          for (const type of ['webgl2', 'webgl'])
+            attempt(type, () => {
+              const gl = document.createElement('canvas').getContext(type);
+              if (!gl) return 'none';
+              const f = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+              const x = gl.getExtension('WEBGL_debug_renderer_info');
+              return [
+                'lost ' + gl.isContextLost(),
+                gl.getParameter(gl.VERSION),
+                x && gl.getParameter(x.UNMASKED_RENDERER_WEBGL),
+                'precision ' + (f && f.precision),
+                'texture ' + gl.getParameter(gl.MAX_TEXTURE_SIZE),
+              ].join(', ');
+            });
+          const T3 = window.THREE;
+          if (T3) {
+            const scene = () => {
+              const s = new T3.Scene(), l = new T3.DirectionalLight(0xffffff, 1);
+              l.castShadow = true;
+              const m = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshStandardMaterial());
+              m.castShadow = m.receiveShadow = true;
+              s.add(l, m);
+              return s;
+            };
+            const cam3 = new T3.PerspectiveCamera(50, 1, 0.1, 10);
+            cam3.position.z = 3;
+            for (const [k, C] of [['three webgl2', T3.WebGLRenderer], ['three webgl1', T3.WebGL1Renderer]]) {
+              let r3;
+              attempt(k + ' start', () => void (r3 = new C({ antialias: false, alpha: true })));
+              if (!r3) continue;
+              attempt(k + ' draw', () => void r3.render(scene(), cam3));
+              attempt(k + ' reflections', () => void new T3.PMREMGenerator(r3).fromScene(new T3.Scene(), 0.04));
+              attempt(k + ' shadows', () => {
+                r3.shadowMap.enabled = true;
+                r3.shadowMap.type = T3.VSMShadowMap;
+                r3.render(scene(), cam3);
+                const e = r3.getContext().getError();
+                return 'gl error ' + e + ', lost ' + r3.getContext().isContextLost();
+              });
+            }
+          }
+          const box = document.createElement('div');
+          box.style.cssText = 'padding:16px;background:#fff;color:#111;font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text';
+          const text = site(out.join('\n\n'));
+          box.textContent = text;
+          const copy = document.createElement('button');
+          copy.textContent = 'Copy this report';
+          copy.className = 'btn primary';
+          copy.style.margin = '16px';
+          copy.onclick = () => navigator.clipboard.writeText(text).then(() => (copy.textContent = 'Copied'));
+          document.getElementById('kit').before(copy, box);
         }
       }
     </script>
