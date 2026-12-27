@@ -1,14 +1,19 @@
 # Kit page (`/kit`)
 
-An interactive "What's in my bag" page. It is one standalone HTML file, separate from the rest of the Next.js app.
+An interactive "What's in my bag" page. The page is one standalone HTML file; its content is edited at `/admin/kit`.
 
 | File | What it does |
 | --- | --- |
-| `public/kit/index.html` | The whole page: content, styles and 3D. **Edit this one.** |
+| `/admin/kit` | **Edit names, notes, specs, prices, links and Shoot day here.** No deploy needed. |
+| `public/kit/content.json` | The starting content, used until the first save in admin |
+| `public/kit/index.html` | The page: styles, layout and 3D |
 | `public/kit/three.r128.min.js` | The 3D library. Leave it at r128: the code relies on that version. |
 | `public/kit/*.woff2` | IBM Plex Mono |
 | `public/kit/share.jpg` | Preview image when the link is shared, 1200 × 630 |
-| `app/kit/route.ts` | Serves the HTML file at `/kit` |
+| `app/kit/route.ts` | Puts the content into the HTML and serves it at `/kit` |
+| `src/kit` | The admin form, and saving to the `kit` table in Postgres |
+
+Saved content wins over `content.json`. After the first save, editing an existing item in the file changes nothing on the site. Items newly added to the file still appear.
 
 ## Preview
 
@@ -16,25 +21,17 @@ Run `npx serve public` from the repo root and add `/kit` to the address. Opening
 
 Pushing to `main` deploys it to mahir.photos/kit.
 
-## Edit an item
+## Add or remove an item
 
-Search `index.html` for `CONTENT: edit this part`. Each line in `KIT` is one item:
-
-- `name`, `role`, `note`: the text. `short` and `tiny` are shorter labels for small screens.
-- `spec`: the table, as `{Label:'value'}`. Use `{}` for none.
-- `shops`: `shop(['Shop name','£price','https://link'], ...)`. Use `[]` for none. The first one is the main button, and its price shows in the list.
-- `checked`: when prices were last checked, for example `'December 2026'`.
+- **In the list:** use "Add item" at `/admin/kit`.
+- **On the desk too:** add it to `content.json` with a new `id` and `"place": "desk"`, then add the same `id` to `LAYOUT` in `index.html` with a 3D shape from `build`, plus `size`, `wide` and `tall`.
+- **Remove:** items added in admin can be removed there. Built-in ones can be hidden.
 
 If you switch to affiliate links, say so on the page and add `sponsored` to the links' `rel="noopener"`.
 
-## Add or remove an item
-
-- **List only:** add a line with no `model`. It needs at least one shop.
-- **On the desk:** it needs a 3D shape in `build`, plus `model`, `size`, `wide` and `tall`.
-- **Remove:** delete its line, then take its `id` out of `SETS` and `ROW`.
-- `lens`, `battery` (the MagGo) and `tripod` are also camera or phone parts. To remove one, delete it from that item's `rig` list too.
-
 ## Move things
+
+Positions are in `LAYOUT` in `index.html`.
 
 - `wide` is the desktop position and `tall` the phone one, as `[x, z, turn]`. Bigger `x` is further right, bigger `z` is further down.
 - `day` holds the positions for Shoot day.
@@ -43,7 +40,7 @@ If you switch to affiliate links, say so on the page and add `sponsored` to the 
 
 ## Shoot day
 
-`SETS`, just below `KIT`, lists the item ids that stay on the desk.
+Tick "Show on Shoot day" in admin. The mics, tablet and (on phones) the cable have no Shoot day position, so including one keeps the full layout.
 
 ## Parts that attach
 

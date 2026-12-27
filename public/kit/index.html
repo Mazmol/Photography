@@ -124,7 +124,7 @@ footer a:hover{color:var(--ink)}
 </style>
 <section class="list paper" id="list"><div class="wrap">
  <h2>Everything I carry</h2>
- <p class="fine">Prices were checked in December 2026 and may have changed.</p>
+ <p class="fine" id="checked"></p>
  <ul class="rows" id="rows"></ul>
 </div></section>
 <section class="about paper" id="about"><div class="wrap"><div>
@@ -140,39 +140,45 @@ footer a:hover{color:var(--ink)}
  </div></div></footer>
 
 <script src="/kit/three.r128.min.js"></script>
+<script>/*KIT_CONTENT*/</script>
 <script>
 {
-/* ============ CONTENT: edit this part ============
-   model: a builder below (later: a .glb file). Leave it out and the item only shows in the list.
-   wide / tall: [x, z, turn] position on the desk for desktop and phone. */
-const shop=(...a)=>a.map(([n,p,url])=>({n,p,url}));
-const KIT=[
- {id:'sling',name:'Everyday sling',role:'The bag',note:'The small stuff lives in here, so it never gets left on a table.',spec:{},shops:[],model:'sling',day:{wide:[-2.55,1.2],tall:[0,-2.1]},wide:[-2.45,1.15],tall:[0, -2.1],size:[7.2,4.3]},
+/* ============ LAYOUT ============
+   Names, notes, specs, prices and links are not here: they are in content.json, or edited at /admin/kit.
+   This is only how each item sits on the desk. An item that isn't listed here just shows in the list.
+   model: a 3D shape in build. wide / tall: [x, z, turn] on desktop and phone. day: the same for Shoot day. */
+const LAYOUT={
+ sling:{model:'sling',day:{wide:[-2.55,1.2],tall:[0,-2.1]},wide:[-2.45,1.15],tall:[0, -2.1],size:[7.2,4.3]},
  /* inside: these live in the bag and only show when it's open. slot: [x, z] on the padded insert */
- {id:'ssd',name:'Samsung T7, 1 TB',tiny:'Samsung T7',checked:'December 2026',role:'Portable SSD, in the bag',note:'Every shoot gets copied here before the cards are wiped.',spec:{Capacity:'1 TB',Read:'Up to 1,050 MB/s',Write:'Up to 1,000 MB/s',Port:'USB-C',Weight:'58 g'},shops:shop(['Currys','£204','https://www.currys.co.uk/products/samsung-t7-portable-external-ssd-1-tb-grey-10217280.html'],['Scan','£239.99','https://www.scan.co.uk/products/1tb-samsung-t7-mu-pc1t0t-ww-portable-external-ssd-usb32-gen2-type-c-bus-powered-pc-mac-gray']),model:'ssd',inside:'sling',slot:[-2.05,-.2]},
- {id:'cards',name:'SanDisk Extreme PRO 128 GB',tiny:'SD cards',each:true,checked:'December 2026',role:'SD cards × 2, in the bag',note:'Always two, so there’s a spare when one fills up.',spec:{Capacity:'128 GB each',Read:'Up to 200 MB/s',Write:'Up to 90 MB/s',Rating:'V30, U3',Type:'SDXC, UHS-I'},shops:shop(['Wex','£67','https://www.wexphotovideo.com/sandisk-extreme-pro-128gb-200mbs-uhs-i-v30-sdxc-memory-card-3050981/'],['Camera Price Buster','£32.99','https://www.camerapricebuster.co.uk/Sandisk/Sandisk-SD-Cards/Sandisk-128GB-Extreme-Pro-200MBs-SDXC-Card']),model:'cards',inside:'sling',slot:[.02,-.2]},
- {id:'cells',name:'Sony NP-FW50 battery',tiny:'Battery',checked:'December 2026',role:'Spare camera battery, in the bag',note:'A charged spare, so a flat battery never ends the shoot.',spec:{Fits:'Sony a6400',Capacity:'1,020 mAh',Voltage:'7.2 V'},shops:shop(['Wex','£54.99','https://www.wexphotovideo.com/sony-np-fw50-rechargeable-battery-pack-1520705/'],['Bristol Cameras','£45.99','https://www.bristolcameras.co.uk/product/sony-np-fw50-lithium-ion-rechargeable-battery/']),model:'cells',inside:'sling',slot:[1.95,-.2]},
- {id:'camera',name:'Sony a6400',checked:'December 2026',role:'Main camera',note:'My main camera, for landscapes, portraits and the odd abstract.',spec:{Sensor:'APS-C, 24.2 MP',Video:'4K at 30 fps',Mount:'Sony E',Screen:'3 inch, flips 180°',Weight:'403 g with battery'},shops:shop(['Wex, A6400A','£749','https://www.wexphotovideo.com/sony-a6400a-digital-camera-body-3222127/'],['Wex, used','from £449','https://www.wexphotovideo.com/used-sony-a6400-cameras/']),model:'camera',rig:['lens','filter','cage','mic','light','battery','card','strap','plate','tripod'],wide:[-6.1, -3.05],tall:[-2.4, -6.15],size:[3.3,2.1]},
- {id:'lens',name:'Sony 16–50 mm lens',tiny:'16–50 mm',checked:'December 2026',role:'Everyday zoom',note:'Small enough to leave on the camera, wide enough for landscapes, long enough for portraits.',spec:{Aperture:'f/3.5–5.6',Mount:'Sony E, APS-C',Stabilised:'Yes, OSS',Filter:'40.5 mm',Weight:'116 g'},shops:shop(['Wex, used','£79','https://www.wexphotovideo.com/sony-e-16-50mm-f3-5-5-6-oss-lens-used-3363227/'],['CeX, used','£90','https://uk.webuy.com/product-detail/?id=SLENSONEPZSELP1650']),model:'lens',wide:[-2.5,-3.05],tall:[0.5,-6.15],size:[2,2]},
- {id:'battery',name:'Anker MagGo 10K',short:'Anker MagGo',checked:'December 2026',role:'Magnetic power bank',note:'Snaps to the back of the phone, no cable needed, and the fold-out stand props it up.',spec:{Capacity:'10,000 mAh',Wireless:'15 W, Qi2 and MagSafe',Wired:'27 W USB-C',Weight:'250 g'},shops:shop(['Anker UK','£79.99','https://www.anker.com/uk/products/a1654-maggo-10000mah-qi2-power-bank-magsafe-compatible']),model:'battery',day:{wide:[4,-3.05],tall:[-2.35,2.35]},wide:[0.8, -3.05],tall:[-2.75,3.8],size:[2.95,1.9]},
- {id:'earbuds',name:'AirPods Pro 3',short:'AirPods Pro',checked:'December 2026',role:'Audio',note:'For edits on the train and checking sound on location.',spec:{'Noise cancelling':'Active, plus Transparency',Battery:'8 h, 24 h with case',Charging:'MagSafe or USB-C',Weight:'5.55 g each, case 44 g'},shops:shop(['Apple UK','£219','https://www.apple.com/uk/shop/buy-airpods/airpods-pro-3'],['John Lewis','£219','https://www.johnlewis.com/-/p114325329']),model:'earbuds',wide:[3.75,-3.05],tall:[3.4,-6.15],size:[1.8,1.4]},
- {id:'cable',near:{battery:[0,-.25,-2]},name:'UGREEN Uno cable',short:'Uno cable',checked:'December 2026',role:'USB-C cable',note:'One cable for the tablet, phone and power bank, and the little screen shows it’s charging.',spec:{Power:'100 W',Data:'480 Mbps',Lengths:'0.5, 1, 2 or 3 m',Build:'Braided nylon, aluminium ends'},shops:shop(['UGREEN UK','from £6.99','https://uk.ugreen.com/products/ugreen-uno-usb-c-cable-100w']),model:'cable',wide:[6.65,-3.05,Math.PI/2],tall:[-2.6,6.6,Math.PI/2],size:[3.2,1.75]},
- {id:'tablet',name:'iPad mini 6',checked:'December 2026',role:'Tablet, Pencil and folio',note:'Rough cuts, storyboards and client previews without opening a laptop.',spec:{Screen:'8.3 inch',Chip:'A15 Bionic',Storage:'From 64 GB',Weight:'293 g',Pencil:'Apple Pencil (2nd gen)',Cover:'Smart Folio'},shops:shop(['imfixed, refurbished','£350','https://www.imfixed.co.uk/products/refurbished-ipad-mini-6th-generation'],['Back Market, refurbished','£326','https://www.backmarket.co.uk/en-gb/p/ipad-mini-2021-a15-series']),model:'tablet',rest:.33,wide:[6.1,1.3],tall:[2.6,5.05],size:[3.76,5.42]},
- {id:'phone',name:'iPhone 17 Pro',tiny:'iPhone',checked:'December 2026',role:'Second camera',note:'My second camera, alongside the a6400.',spec:{Colour:'Deep Blue',Cameras:'Three, all 48 MP',Video:'4K at up to 120 fps',Screen:'6.3 inch, 120 Hz',Storage:'From 256 GB',Weight:'204 g'},shops:shop(['Compare on Uswitch','£1,099','https://www.uswitch.com/mobiles/iphone-17-pro-deals/']),model:'phone',on:'tablet',rig:['maggo'],day:{wide:[3.45,1.2],tall:[2.65,3.45]},wide:[6.78,1.04],tall:[3.28,4.78],size:[1.98,4.12]},
- {id:'mic',name:'DJI Mic Mini 2S',short:'DJI Mic',tiny:'DJI Mic',checked:'December 2026',role:'Wireless mics',note:'Only comes out when I shoot video, which isn’t often.',spec:{'In the kit':'2 mics, receiver, case',Recording:'32-bit float, on the mic',Storage:'14.5 GB per mic',Battery:'Up to 40 h with case',Weight:'12 g per mic'},shops:shop(['Wex','£169','https://www.wexphotovideo.com/dji-mic-mini-2s-2-tx-1-rx-charging-case-3339750/'],['ProAV','£169','https://proav.co.uk/dji-mic-mini-2s-2-tx-1-rx-charging-case']),model:'mic',wide:[3.09,1.3,Math.PI/2],tall:[-.2,4.9,Math.PI/2],size:[1.25,2.9]},
- {id:'tripod',name:'Pocket tripod',tiny:'Tripod',role:'Support',note:'Folds down small enough to go wherever the bag goes. The camera clicks onto it with the plate.',spec:{},shops:[],model:'tripod',day:{wide:[6.3,1.45],tall:[-1.75,4.75,Math.PI/2]},wide:[-2.45,4.45,Math.PI/2],tall:[-1,1.5,Math.PI/2],size:[4.7,.9]},
- {id:'cagekit',part:'cage',name:'SmallRig 2310 cage',checked:'December 2026',role:'Camera cage',spec:{},shops:shop(['Wex','£35','https://www.wexphotovideo.com/smallrig-cage-for-sony-a6100a6300a6400a6500-ccs2310-1761430/'])},
- {id:'ndkit',part:'filter',name:'K&F Concept ND kit, 49 mm',checked:'December 2026',role:'ND4, ND8, ND64 and ND1000, with a 40.5 to 49 mm step-up ring',spec:{},shops:shop(['K&F Concept','£59.99','https://www.kentfaith.co.uk/SKU.1628_kf-concept-49mm-nd4-nd8-nd64-nd1000-lens-filter-kit-for-camera-lens-filter-pouch'])},
-];
-const SETS={Everything:null,'Shoot day':['sling','camera','lens','battery','phone','tripod']};
+ ssd:{model:'ssd',inside:'sling',slot:[-2.05,-.2]},
+ cards:{each:true,model:'cards',inside:'sling',slot:[.02,-.2]},
+ cells:{model:'cells',inside:'sling',slot:[1.95,-.2]},
+ camera:{model:'camera',rig:['lens','filter','cage','mic','light','battery','card','strap','plate','tripod'],wide:[-6.1, -3.05],tall:[-2.4, -6.15],size:[3.3,2.1]},
+ lens:{model:'lens',wide:[-2.5,-3.05],tall:[0.5,-6.15],size:[2,2]},
+ battery:{model:'battery',day:{wide:[4,-3.05],tall:[-2.35,2.35]},wide:[0.8, -3.05],tall:[-2.75,3.8],size:[2.95,1.9]},
+ earbuds:{model:'earbuds',wide:[3.75,-3.05],tall:[3.4,-6.15],size:[1.8,1.4]},
+ cable:{near:{battery:[0,-.25,-2]},model:'cable',wide:[6.65,-3.05,Math.PI/2],tall:[-2.6,6.6,Math.PI/2],size:[3.2,1.75]},
+ tablet:{model:'tablet',rest:.33,wide:[6.1,1.3],tall:[2.6,5.05],size:[3.76,5.42]},
+ phone:{model:'phone',on:'tablet',rig:['maggo'],day:{wide:[3.45,1.2],tall:[2.65,3.45]},wide:[6.78,1.04],tall:[3.28,4.78],size:[1.98,4.12]},
+ mic:{model:'mic',wide:[3.09,1.3,Math.PI/2],tall:[-.2,4.9,Math.PI/2],size:[1.25,2.9]},
+ tripod:{model:'tripod',day:{wide:[6.3,1.45],tall:[-1.75,4.75,Math.PI/2]},wide:[-2.45,4.45,Math.PI/2],tall:[-1,1.5,Math.PI/2],size:[4.7,.9]},
+ cagekit:{part:'cage'},
+ ndkit:{part:'filter'},
+};
+/* The site puts the content in before sending the page. Opened without the site, fetch the file instead. */
+const CONTENT=window.KIT_CONTENT||(()=>{const r=new XMLHttpRequest();r.open('GET','/kit/content.json',false);r.send();return JSON.parse(r.responseText)})();
+const KIT=CONTENT.items.filter(i=>!i.hidden).map(i=>({...LAYOUT[i.id],...i,tiny:i.label,shops:i.shops.map(s=>({n:s.name,p:s.price,url:s.url}))}));
+KIT.forEach(k=>{if(k.inside&&!KIT.some(h=>h.id===k.inside)){delete k.inside;delete k.model}});
+const SETS={Everything:null,'Shoot day':KIT.filter(k=>k.shootDay).map(k=>k.id)};
 /* ================================================= */
 
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('rows').innerHTML=KIT.map(k=>`<li><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p??'')}</span>${k.model?`<button class="btn primary" data-go="${k.id}">See it</button>`:`<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>`}</li>`).join('');
+$('rows').innerHTML=KIT.map(k=>`<li><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p??'')}</span>${k.model?`<button class="btn primary" data-go="${k.id}">See it</button>`:k.shops[0]?`<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>`:''}</li>`).join('');
+{const c=[...new Set(KIT.filter(k=>k.shops.length&&k.checked).map(k=>k.checked))];$('checked').textContent=!c.length?'':c.length===1?`Prices were checked in ${c[0]} and may have changed.`:'Prices may have changed since I checked them.'}
 $('sets').innerHTML=Object.keys(SETS).map((s,i)=>`<button id="set${i}" data-set="${s}" aria-pressed="${!i}">${s}</button>`).join('');
 
-const items=KIT.filter(k=>k.model), by=Object.fromEntries(items.map(k=>[k.id,k]));
+const order=Object.keys(LAYOUT), items=KIT.filter(k=>k.model).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)), by=Object.fromEntries(items.map(k=>[k.id,k]));
 const stage=$('stage'), panel=$('panel');
 let focus=null, set=null, yaw=0, pitch=0, dragged=false, hover=null, lastBtn=null, peek=null, start3d=()=>{}, ready=false;
 
@@ -181,11 +187,11 @@ function show(id,from){
  if(from)lastBtn=from;
  focus=k; yaw=k.view?k.view[0]:-.55; pitch=k.view?k.view[1]:.42; dragged=false; peek=null;
  if(!inSet(k))pick('Everything');
- const own=host4(k), fitted=own&&partOf(own,k).on, cam0=k.id==='camera', movers=(k.parts||[]).filter(n=>n.moves).map(n=>by[n.item||n.id]);
+ const own=host4(k), fitted=own&&partOf(own,k).on, cam0=k.id==='camera', movers=(k.parts||[]).filter(n=>n.moves).map(n=>by[n.item||n.id]).filter(Boolean);
  if(k.turn)k.view=k.turn();if(k.view){yaw=k.view[0];pitch=k.view[1]}
- const held=items.filter(n=>n.inside===k.id), rig=k.parts||[], more=KIT.filter(n=>rig.some(p=>p.id===n.part));
+ const held=items.filter(n=>n.inside===k.id), rig=k.parts||[], more=KIT.filter(n=>n.shops[0]&&rig.some(p=>p.id===n.part));
  panel.innerHTML=`<header><div><p>${esc(k.role)}</p><h2>${esc(k.name)}</h2></div><button class="x" id="shut" aria-label="Close">×</button></header>
- <p>${esc(k.note)}</p>${held.length?`<div class="inside"><p>Inside</p>${held.map(n=>`<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>${esc(n.shops[0].p)}</span></button>`).join('')}</div>`:''}${rig.length?`<div class="rig"><p>${cam0?'Build it up':'Snap it on'}</p>${rig.map(n=>`<button class="btn" data-rig="${n.id}" aria-pressed="${n.on}">${esc(n.name)}</button>`).join('')}<div class="opts" id="nd" role="group" aria-label="Filter strength"></div>${rig.length>1?'<button class="btn all" id="rigall">Add everything</button><button class="btn all" id="rignone">Start over</button>':''}<p class="fine" id="kept" role="status"></p></div>`:''}<dl>${Object.entries(k.spec).map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+ <p>${esc(k.note)}</p>${held.length?`<div class="inside"><p>Inside</p>${held.map(n=>`<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>${esc(n.shops[0]?.p??'')}</span></button>`).join('')}</div>`:''}${rig.length?`<div class="rig"><p>${cam0?'Build it up':'Snap it on'}</p>${rig.map(n=>`<button class="btn" data-rig="${n.id}" aria-pressed="${n.on}">${esc(n.name)}</button>`).join('')}<div class="opts" id="nd" role="group" aria-label="Filter strength"></div>${rig.length>1?'<button class="btn all" id="rigall">Add everything</button><button class="btn all" id="rignone">Start over</button>':''}<p class="fine" id="kept" role="status"></p></div>`:''}<dl>${k.spec.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
  <div class="shops">${k.shops.map((s,i)=>`<a class="btn${i?"":" primary"}" href="${esc(s.url)}" target="_blank" rel="noopener"><span>${esc(s.n)}</span><span>${esc(s.p)}</span></a>`).join('')}</div>${movers.length?`<div class="shops"><p>${cam0?'On the rig':'Goes with it'}</p>${movers.map(n=>`<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>Details</span></button>`).join('')}${more.map(n=>`<a class="btn" href="${esc(n.shops[0].url)}" target="_blank" rel="noopener"><span>${esc(n.name)}</span><span>${esc(n.shops[0].p)}</span></a>`).join('')}${cam0?'<p class="fine">The filters need a 40.5 to 49 mm step-up ring to fit this lens.</p>':''}</div>`:''}
  <p class="fine">${k.checked?`${k.id==='camera'?'Body only. ':k.each?'Price per card. ':''}Prices from ${esc(k.checked)}, may have changed.`:''}</p>
  ${k.inside?'<button class="btn" id="back">Put it back in the bag</button>':own?`<button class="btn" id="back">${fitted?'Back to the':own.id==='camera'?'Put it on the':'Snap it onto the'} ${own.id}</button>`:''}
@@ -555,12 +561,14 @@ for(const k of items){
  if(k.rig){k.cap=inner.getObjectByName('cap');k.view=k.cap?[-.42,.2]:[-.5,.2];k.lay=k.dock=0;const was=saved(k);k.bare=k.cap?+was.on.includes('lens'):1;
   if(k.id==='phone'){k.turn=()=>k.parts[0].on?[Math.PI-.55,.18]:[-.5,.2];
    k.aim=()=>{const[Y,P]=k.turn(),d=((yaw-Y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;k.view=[Y+d,pitch];k.goal=[Y,P];dragged=false;k.tag.textContent=tagText(k);if(calm){yaw=Y;pitch=P;k.view=[Y,P];k.goal=null}}}
-  k.parts=k.rig.map(id=>{const r={id,on:was.on.includes(id),g:new T.Group(),mid:[0,0],pick:1,...RIG[id]};r.t=+r.on;if(r.opts&&r.opts[was.nd])r.pick=was.nd;r.make(r.g,r,k);r.g.visible=false;inner.add(r.g);
+  k.parts=k.rig.map(id=>{const r={id,on:was.on.includes(id),g:new T.Group(),mid:[0,0],pick:1,...RIG[id]};if(r.moves){const own=by[r.item||id];if(own){r.name=own.tiny||own.name;r.tiny=r.tiny&&own.tiny||own.name}}r.t=+r.on;if(r.opts&&r.opts[was.nd])r.pick=was.nd;r.make(r.g,r,k);r.g.visible=false;inner.add(r.g);
    const t=document.createElement('button');t.className='tag off';t.textContent='+ '+(r.tiny||r.name);t.setAttribute('aria-label','Add '+r.name);t.onclick=()=>fit(k,id);t.onpointerenter=()=>peek=r;t.onpointerleave=()=>peek=null;tagBox.append(t);r.tag=t;return r})}
  const t=document.createElement('button');t.className='tag';t.setAttribute('aria-label',k.name);t.textContent=k.name;t.onclick=()=>show(k.id,t);t.onpointerenter=()=>{if(k.inside)peek=k;else hover=k};t.onpointerleave=()=>hover=peek=null;tagBox.append(t);k.tag=t;
 }
 
 let W=1,H=1,tall=false,tilt=0,camD=30,mx=0,my=0,px=0,py=0;
+/* the mics, tablet and (on phones) the cable have no Shoot day spot: with them in, keep the full layout */
+const busy=()=>['mic','tablet',tall&&'cable'].some(i=>SETS['Shoot day'].includes(i));
 let day=0;
 const mid=()=>(a=>a[0].map((v,i)=>v+(a[1][i]-v)*day))(tall?[[.6,16.1,9.9],[-.65,15.4,9.8]]:[[.6,10.5,17.6],[-.15,9.3,15.4]]);
 const tagText=k=>{const n=k.parts&&!k.cap&&k.parts.find(n=>n.on);return((W<960||k.inside||n&&!tall)&&k.tiny||!tall&&W<960&&k.short||k.name)+(n&&!tall?' + MagGo':'')};
@@ -594,8 +602,8 @@ const io=new IntersectionObserver(x=>{seen=x[0].isIntersecting});io.observe(stag
 function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;if(!seen&&ready)return;
  const r=1-Math.exp(-dt*7);
  px=to(px,calm||focus?0:mx,r*.5);py=to(py,calm||focus?0:my,r*.5);
- day=to(day,+(set===SETS['Shoot day']),r*.7);
- {const[ids,l0,r0,l1,r1]=ROW[tall?'tall':'wide'],L=l0+(l1-l0)*day,E=r0+(r1-r0)*day,g=ids.map(i=>[i,by[i].size[0],by[i].pr??1]),n=g.reduce((a,b)=>a+b[2],0),alone=Math.max(0,2-n)*day*(tall?0:1),gap=(E-L-g.reduce((a,b)=>a+b[1]*b[2],0))/Math.max(1,n);let x=L;for(const[i,w,p]of g){rowX[i]=x+(gap+w)*p/2;x+=(gap+w)*p}/* camera on its own: sits over the bag, and the right-hand side moves up to balance it */rowX.up=alone;rowX.camera+=(-2.55-rowX.camera)*alone}
+ day=to(day,+(set===SETS['Shoot day']&&!busy()),r*.7);
+ {const[ids,l0,r0,l1,r1]=ROW[tall?'tall':'wide'],L=l0+(l1-l0)*day,E=r0+(r1-r0)*day,g=ids.filter(i=>by[i]).map(i=>[i,by[i].size[0],by[i].pr??1]),n=g.reduce((a,b)=>a+b[2],0),alone=Math.max(0,2-n)*day*(tall?0:1),gap=(E-L-g.reduce((a,b)=>a+b[1]*b[2],0))/Math.max(1,n);let x=L;for(const[i,w,p]of g){rowX[i]=x+(gap+w)*p/2;x+=(gap+w)*p}/* camera on its own: sits over the bag, and the right-hand side moves up to balance it */rowX.up=alone;if(rowX.camera!==undefined)rowX.camera+=(-2.55-rowX.camera)*alone}
  const[zc,hh,ww]=mid(),tn=Math.tan(cam.fov*Math.PI/360);
  camD=Math.max(hh/2/tn,ww/2/tn/cam.aspect)*(1+tilt*.06)+1;
  cam.up.set(0,0,-1);cam.position.set(px*.9,Math.cos(tilt)*camD,zc+Math.sin(tilt)*camD+py*.7+.001);if(tilt>.3)cam.up.set(0,1,0);cam.lookAt(0,0,zc);cam.updateMatrixWorld();

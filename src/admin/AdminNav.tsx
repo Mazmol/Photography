@@ -5,6 +5,7 @@ import {
 } from '@/photo/cache';
 import {
   PATH_ADMIN_ALBUMS,
+  PATH_ADMIN_KIT,
   PATH_ADMIN_PHOTOS,
   PATH_ADMIN_RECIPES,
   PATH_ADMIN_TAGS,
@@ -60,6 +61,12 @@ export default async function AdminNav() {
     label: appText.category.recipePlural,
     href: PATH_ADMIN_RECIPES,
   }); }
+
+  // Kit
+  items.push({
+    label: 'Kit',
+    href: PATH_ADMIN_KIT,
+  });
 
   return (
     <AdminNavClient {...{

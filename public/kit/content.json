@@ -1,0 +1,536 @@
+{
+  "items": [
+    {
+      "id": "sling",
+      "name": "Everyday sling",
+      "label": "",
+      "role": "The bag",
+      "note": "The small stuff lives in here, so it never gets left on a table.",
+      "spec": [],
+      "shops": [],
+      "checked": "",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "ssd",
+      "name": "Samsung T7, 1 TB",
+      "label": "Samsung T7",
+      "role": "Portable SSD, in the bag",
+      "note": "Every shoot gets copied here before the cards are wiped.",
+      "spec": [
+        [
+          "Capacity",
+          "1 TB"
+        ],
+        [
+          "Read",
+          "Up to 1,050 MB/s"
+        ],
+        [
+          "Write",
+          "Up to 1,000 MB/s"
+        ],
+        [
+          "Port",
+          "USB-C"
+        ],
+        [
+          "Weight",
+          "58 g"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Currys",
+          "price": "£204",
+          "url": "https://www.currys.co.uk/products/samsung-t7-portable-external-ssd-1-tb-grey-10217280.html"
+        },
+        {
+          "name": "Scan",
+          "price": "£239.99",
+          "url": "https://www.scan.co.uk/products/1tb-samsung-t7-mu-pc1t0t-ww-portable-external-ssd-usb32-gen2-type-c-bus-powered-pc-mac-gray"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "bag"
+    },
+    {
+      "id": "cards",
+      "name": "SanDisk Extreme PRO 128 GB",
+      "label": "SD cards",
+      "role": "SD cards × 2, in the bag",
+      "note": "Always two, so there’s a spare when one fills up.",
+      "spec": [
+        [
+          "Capacity",
+          "128 GB each"
+        ],
+        [
+          "Read",
+          "Up to 200 MB/s"
+        ],
+        [
+          "Write",
+          "Up to 90 MB/s"
+        ],
+        [
+          "Rating",
+          "V30, U3"
+        ],
+        [
+          "Type",
+          "SDXC, UHS-I"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Wex",
+          "price": "£67",
+          "url": "https://www.wexphotovideo.com/sandisk-extreme-pro-128gb-200mbs-uhs-i-v30-sdxc-memory-card-3050981/"
+        },
+        {
+          "name": "Camera Price Buster",
+          "price": "£32.99",
+          "url": "https://www.camerapricebuster.co.uk/Sandisk/Sandisk-SD-Cards/Sandisk-128GB-Extreme-Pro-200MBs-SDXC-Card"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "bag"
+    },
+    {
+      "id": "cells",
+      "name": "Sony NP-FW50 battery",
+      "label": "Battery",
+      "role": "Spare camera battery, in the bag",
+      "note": "A charged spare, so a flat battery never ends the shoot.",
+      "spec": [
+        [
+          "Fits",
+          "Sony a6400"
+        ],
+        [
+          "Capacity",
+          "1,020 mAh"
+        ],
+        [
+          "Voltage",
+          "7.2 V"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Wex",
+          "price": "£54.99",
+          "url": "https://www.wexphotovideo.com/sony-np-fw50-rechargeable-battery-pack-1520705/"
+        },
+        {
+          "name": "Bristol Cameras",
+          "price": "£45.99",
+          "url": "https://www.bristolcameras.co.uk/product/sony-np-fw50-lithium-ion-rechargeable-battery/"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "bag"
+    },
+    {
+      "id": "camera",
+      "name": "Sony a6400",
+      "label": "",
+      "role": "Main camera",
+      "note": "My main camera, for landscapes, portraits and the odd abstract.",
+      "spec": [
+        [
+          "Sensor",
+          "APS-C, 24.2 MP"
+        ],
+        [
+          "Video",
+          "4K at 30 fps"
+        ],
+        [
+          "Mount",
+          "Sony E"
+        ],
+        [
+          "Screen",
+          "3 inch, flips 180°"
+        ],
+        [
+          "Weight",
+          "403 g with battery"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Wex, A6400A",
+          "price": "£749",
+          "url": "https://www.wexphotovideo.com/sony-a6400a-digital-camera-body-3222127/"
+        },
+        {
+          "name": "Wex, used",
+          "price": "from £449",
+          "url": "https://www.wexphotovideo.com/used-sony-a6400-cameras/"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "lens",
+      "name": "Sony 16–50 mm lens",
+      "label": "16–50 mm",
+      "role": "Everyday zoom",
+      "note": "Small enough to leave on the camera, wide enough for landscapes, long enough for portraits.",
+      "spec": [
+        [
+          "Aperture",
+          "f/3.5–5.6"
+        ],
+        [
+          "Mount",
+          "Sony E, APS-C"
+        ],
+        [
+          "Stabilised",
+          "Yes, OSS"
+        ],
+        [
+          "Filter",
+          "40.5 mm"
+        ],
+        [
+          "Weight",
+          "116 g"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Wex, used",
+          "price": "£79",
+          "url": "https://www.wexphotovideo.com/sony-e-16-50mm-f3-5-5-6-oss-lens-used-3363227/"
+        },
+        {
+          "name": "CeX, used",
+          "price": "£90",
+          "url": "https://uk.webuy.com/product-detail/?id=SLENSONEPZSELP1650"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "battery",
+      "name": "Anker MagGo 10K",
+      "label": "Anker MagGo",
+      "role": "Magnetic power bank",
+      "note": "Snaps to the back of the phone, no cable needed, and the fold-out stand props it up.",
+      "spec": [
+        [
+          "Capacity",
+          "10,000 mAh"
+        ],
+        [
+          "Wireless",
+          "15 W, Qi2 and MagSafe"
+        ],
+        [
+          "Wired",
+          "27 W USB-C"
+        ],
+        [
+          "Weight",
+          "250 g"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Anker UK",
+          "price": "£79.99",
+          "url": "https://www.anker.com/uk/products/a1654-maggo-10000mah-qi2-power-bank-magsafe-compatible"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "earbuds",
+      "name": "AirPods Pro 3",
+      "label": "AirPods Pro",
+      "role": "Audio",
+      "note": "For edits on the train and checking sound on location.",
+      "spec": [
+        [
+          "Noise cancelling",
+          "Active, plus Transparency"
+        ],
+        [
+          "Battery",
+          "8 h, 24 h with case"
+        ],
+        [
+          "Charging",
+          "MagSafe or USB-C"
+        ],
+        [
+          "Weight",
+          "5.55 g each, case 44 g"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Apple UK",
+          "price": "£219",
+          "url": "https://www.apple.com/uk/shop/buy-airpods/airpods-pro-3"
+        },
+        {
+          "name": "John Lewis",
+          "price": "£219",
+          "url": "https://www.johnlewis.com/-/p114325329"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "cable",
+      "name": "UGREEN Uno cable",
+      "label": "Uno cable",
+      "role": "USB-C cable",
+      "note": "One cable for the tablet, phone and power bank, and the little screen shows it’s charging.",
+      "spec": [
+        [
+          "Power",
+          "100 W"
+        ],
+        [
+          "Data",
+          "480 Mbps"
+        ],
+        [
+          "Lengths",
+          "0.5, 1, 2 or 3 m"
+        ],
+        [
+          "Build",
+          "Braided nylon, aluminium ends"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "UGREEN UK",
+          "price": "from £6.99",
+          "url": "https://uk.ugreen.com/products/ugreen-uno-usb-c-cable-100w"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "tablet",
+      "name": "iPad mini 6",
+      "label": "",
+      "role": "Tablet, Pencil and folio",
+      "note": "Rough cuts, storyboards and client previews without opening a laptop.",
+      "spec": [
+        [
+          "Screen",
+          "8.3 inch"
+        ],
+        [
+          "Chip",
+          "A15 Bionic"
+        ],
+        [
+          "Storage",
+          "From 64 GB"
+        ],
+        [
+          "Weight",
+          "293 g"
+        ],
+        [
+          "Pencil",
+          "Apple Pencil (2nd gen)"
+        ],
+        [
+          "Cover",
+          "Smart Folio"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "imfixed, refurbished",
+          "price": "£350",
+          "url": "https://www.imfixed.co.uk/products/refurbished-ipad-mini-6th-generation"
+        },
+        {
+          "name": "Back Market, refurbished",
+          "price": "£326",
+          "url": "https://www.backmarket.co.uk/en-gb/p/ipad-mini-2021-a15-series"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "phone",
+      "name": "iPhone 17 Pro",
+      "label": "iPhone",
+      "role": "Second camera",
+      "note": "My second camera, alongside the a6400.",
+      "spec": [
+        [
+          "Colour",
+          "Deep Blue"
+        ],
+        [
+          "Cameras",
+          "Three, all 48 MP"
+        ],
+        [
+          "Video",
+          "4K at up to 120 fps"
+        ],
+        [
+          "Screen",
+          "6.3 inch, 120 Hz"
+        ],
+        [
+          "Storage",
+          "From 256 GB"
+        ],
+        [
+          "Weight",
+          "204 g"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Compare on Uswitch",
+          "price": "£1,099",
+          "url": "https://www.uswitch.com/mobiles/iphone-17-pro-deals/"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "mic",
+      "name": "DJI Mic Mini 2S",
+      "label": "DJI Mic",
+      "role": "Wireless mics",
+      "note": "Only comes out when I shoot video, which isn’t often.",
+      "spec": [
+        [
+          "In the kit",
+          "2 mics, receiver, case"
+        ],
+        [
+          "Recording",
+          "32-bit float, on the mic"
+        ],
+        [
+          "Storage",
+          "14.5 GB per mic"
+        ],
+        [
+          "Battery",
+          "Up to 40 h with case"
+        ],
+        [
+          "Weight",
+          "12 g per mic"
+        ]
+      ],
+      "shops": [
+        {
+          "name": "Wex",
+          "price": "£169",
+          "url": "https://www.wexphotovideo.com/dji-mic-mini-2s-2-tx-1-rx-charging-case-3339750/"
+        },
+        {
+          "name": "ProAV",
+          "price": "£169",
+          "url": "https://proav.co.uk/dji-mic-mini-2s-2-tx-1-rx-charging-case"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "tripod",
+      "name": "Pocket tripod",
+      "label": "Tripod",
+      "role": "Support",
+      "note": "Folds down small enough to go wherever the bag goes. The camera clicks onto it with the plate.",
+      "spec": [],
+      "shops": [],
+      "checked": "",
+      "shootDay": true,
+      "hidden": false,
+      "place": "desk"
+    },
+    {
+      "id": "cagekit",
+      "name": "SmallRig 2310 cage",
+      "label": "",
+      "role": "Camera cage",
+      "note": "",
+      "spec": [],
+      "shops": [
+        {
+          "name": "Wex",
+          "price": "£35",
+          "url": "https://www.wexphotovideo.com/smallrig-cage-for-sony-a6100a6300a6400a6500-ccs2310-1761430/"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "list"
+    },
+    {
+      "id": "ndkit",
+      "name": "K&F Concept ND kit, 49 mm",
+      "label": "",
+      "role": "ND4, ND8, ND64 and ND1000, with a 40.5 to 49 mm step-up ring",
+      "note": "",
+      "spec": [],
+      "shops": [
+        {
+          "name": "K&F Concept",
+          "price": "£59.99",
+          "url": "https://www.kentfaith.co.uk/SKU.1628_kf-concept-49mm-nd4-nd8-nd64-nd1000-lens-filter-kit-for-camera-lens-filter-pouch"
+        }
+      ],
+      "checked": "December 2026",
+      "shootDay": false,
+      "hidden": false,
+      "place": "list"
+    }
+  ]
+}
