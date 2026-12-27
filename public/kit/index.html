@@ -43,21 +43,56 @@
       }
       :root {
         color-scheme: light dark;
-        --bg: light-dark(#cfccc8, #1d1b1a);
-        --card: light-dark(#fff, #262321);
-        --ink: light-dark(#1d1b1a, #f5f2ef);
-        --soft: light-dark(#4b4744, #bdb6b0);
-        --dim: light-dark(#54504c, #a39c95);
-        --line: light-dark(#aba6a1, #3d3835);
-        --lift: light-dark(#e6e4e1, #2f2b29);
-        --tag: light-dark(#fff, #1d1b1a);
+        --bg: #cfccc8;
+        --card: #fff;
+        --ink: #1d1b1a;
+        --soft: #4b4744;
+        --dim: #54504c;
+        --line: #aba6a1;
+        --lift: #e6e4e1;
+        --tag: #fff;
         --accent: #edb51c;
         --on: #1d1b1a;
+        --paper: #fff;
+        --paper-line: #dedad6;
+        --paper-lift: #efecea;
+        --footer: #1d1b1a;
+      }
+      /* Written out twice because light-dark() needs Safari 17.5 */
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #1d1b1a;
+          --card: #262321;
+          --ink: #f5f2ef;
+          --soft: #bdb6b0;
+          --dim: #a39c95;
+          --line: #3d3835;
+          --lift: #2f2b29;
+          --tag: #1d1b1a;
+          --paper: #1d1b1a;
+          --paper-line: #3d3835;
+          --paper-lift: #332f2c;
+          --footer: #131110;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #1d1b1a;
+        --card: #262321;
+        --ink: #f5f2ef;
+        --soft: #bdb6b0;
+        --dim: #a39c95;
+        --line: #3d3835;
+        --lift: #2f2b29;
+        --tag: #1d1b1a;
+        --paper: #1d1b1a;
+        --paper-line: #3d3835;
+        --paper-lift: #332f2c;
+        --footer: #131110;
       }
       .paper,
       #panel {
-        --line: light-dark(#dedad6, #3d3835);
-        --lift: light-dark(#efecea, #332f2c);
+        --line: var(--paper-line);
+        --lift: var(--paper-lift);
       }
       :root[data-theme='light'] {
         color-scheme: light;
@@ -519,7 +554,7 @@
         }
       }
       .paper {
-        background: light-dark(#fff, #1d1b1a);
+        background: var(--paper);
         border-top: 1px solid var(--line);
       }
       .list {
@@ -567,7 +602,7 @@
         --ink: #f5f2ef;
         --dim: #a8a19a;
         --line: #45403c;
-        background: light-dark(#1d1b1a, #131110);
+        background: var(--footer);
       }
       footer .wrap {
         display: flex;
