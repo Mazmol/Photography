@@ -10,6 +10,7 @@ import {
   PATH_ADMIN_TAGS,
   PATH_ADMIN_UPLOADS,
 } from '@/app/path';
+import { PATH_ADMIN_KIT } from '@/kit/path';
 import AdminNavClient from './AdminNavClient';
 import { getAppText } from '@/i18n/state/server';
 
@@ -60,6 +61,12 @@ export default async function AdminNav() {
     label: appText.category.recipePlural,
     href: PATH_ADMIN_RECIPES,
   }); }
+
+  // Kit
+  items.push({
+    label: 'Kit',
+    href: PATH_ADMIN_KIT,
+  });
 
   return (
     <AdminNavClient {...{
