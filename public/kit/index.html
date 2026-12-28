@@ -230,12 +230,15 @@
       .bar nav a:hover {
         color: var(--ink);
       }
-      #sets {
+      .sets {
         display: flex;
+        justify-content: flex-end;
         gap: 12px;
+      }
+      #sets {
         padding-bottom: 14px;
       }
-      #sets button {
+      .sets button {
         text-transform: uppercase;
         position: relative;
         padding: 2px 9px;
@@ -244,15 +247,15 @@
         color: var(--soft);
         line-height: 1.6;
       }
-      #sets button::after {
+      .sets button::after {
         content: '';
         position: absolute;
         inset: -9px -5px;
       }
-      #sets button:hover {
+      .sets button:hover {
         color: var(--ink);
       }
-      #sets button[aria-pressed='true'] {
+      .sets button[aria-pressed='true'] {
         background: var(--ink);
         color: var(--bg);
       }
@@ -582,6 +585,12 @@
       .list {
         padding-block: 36px 40px;
       }
+      .list .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
       .list .fine {
         margin: 6px 0 20px;
       }
@@ -593,7 +602,10 @@
         columns: 2;
         column-gap: 48px;
       }
-      .rows li {
+      .rows li[hidden] {
+        display: none;
+      }
+      .rows li:not([hidden]) {
         break-inside: avoid;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto auto;
@@ -677,7 +689,7 @@
         </div>
         <nav><a href="#list">Full list</a></nav>
       </div>
-      <div class="wrap" id="sets" role="group" aria-label="Show"></div>
+      <div class="wrap sets" id="sets" role="group" aria-label="Show on the desk"></div>
       <div class="wrap frame">
         <div class="stage" id="stage">
           <div id="wait">Loading…</div>
@@ -689,7 +701,10 @@
     </div>
     <section class="list paper" id="list">
       <div class="wrap">
-        <h2>Full list</h2>
+        <div class="top">
+          <h2>Full list</h2>
+          <div class="sets" id="list-sets" role="group" aria-label="Show in the list"></div>
+        </div>
         <p class="fine" id="checked"></p>
         <ul class="rows" id="rows"></ul>
         <p class="fine">The 3D models are simplified and won’t match the real products exactly.</p>
@@ -844,7 +859,7 @@
         const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
         $('rows').innerHTML = KIT.map(
           (k) =>
-            `<li><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p ?? '')}</span>${k.model ? `<button class="btn" data-go="${k.id}">See it</button>` : k.shops[0] ? `<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>` : ''}</li>`,
+            `<li data-id="${esc(k.id)}"><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p ?? '')}</span>${k.model ? `<button class="btn" data-go="${k.id}">See it</button>` : k.shops[0] ? `<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>` : ''}</li>`,
         ).join('');
         {
           const c = [
@@ -856,9 +871,12 @@
               ? `Prices were checked in ${c[0]} and may have changed.`
               : 'Prices may have changed since I checked them.';
         }
-        $('sets').innerHTML = Object.keys(SETS)
-          .map((s, i) => `<button id="set${i}" data-set="${s}" aria-pressed="${!i}">${s}</button>`)
-          .join('');
+        const setButtons = document.querySelectorAll('.sets');
+        setButtons.forEach((el) => {
+          el.innerHTML = Object.keys(SETS)
+            .map((s, i) => `<button data-set="${s}" aria-pressed="${!i}">${s}</button>`)
+            .join('');
+        });
 
         const order = Object.keys(LAYOUT),
           items = KIT.filter((k) => k.model).sort(
@@ -1055,6 +1073,11 @@
           document
             .querySelectorAll('[data-set]')
             .forEach((b) => b.setAttribute('aria-pressed', b.dataset.set === s));
+          /* camera parts are listed whenever the camera is */
+          KIT.forEach((k) => {
+            const shown = inSet(k) || (!!k.part && inSet({ id: 'camera' }));
+            $('rows').querySelector(`[data-id="${k.id}"]`).hidden = !shown;
+          });
         }
         /* colour theme: device, light or dark */
         const themes = [...document.querySelectorAll('#theme button')],
@@ -1084,13 +1107,15 @@
           const b = e.target.closest('button');
           if (b) setTheme(b.dataset.t);
         };
-        $('sets').onclick = (e) => {
-          const b = e.target.closest('[data-set]');
-          if (b) {
-            if (focus) hide();
-            pick(b.dataset.set);
-          }
-        };
+        setButtons.forEach((el) => {
+          el.onclick = (e) => {
+            const b = e.target.closest('[data-set]');
+            if (b) {
+              if (focus) hide();
+              pick(b.dataset.set);
+            }
+          };
+        });
         $('rows').onclick = (e) => {
           const b = e.target.closest('[data-go]');
           if (b) show(b.dataset.go, b);
