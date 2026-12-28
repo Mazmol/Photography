@@ -204,7 +204,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding-block: 18px 14px;
+        padding-block: 16px 14px;
       }
       .who {
         line-height: 1.3;
@@ -231,15 +231,10 @@
       .bar nav a::after {
         content: '';
         position: absolute;
-        inset: -4px -10px -12px;
+        inset: -14px -10px -4px;
       }
       .bar nav a:hover {
         color: var(--ink);
-      }
-      .sets {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
       }
       .tools {
         flex: none;
@@ -247,7 +242,11 @@
         justify-items: end;
         gap: 8px;
       }
-      .sets button {
+      #sets {
+        display: flex;
+        gap: 12px;
+      }
+      #sets button {
         text-transform: uppercase;
         position: relative;
         padding: 2px 9px;
@@ -256,15 +255,15 @@
         color: var(--soft);
         line-height: 1.6;
       }
-      .sets button::after {
+      #sets button::after {
         content: '';
         position: absolute;
         inset: -9px -5px;
       }
-      .sets button:hover {
+      #sets button:hover {
         color: var(--ink);
       }
-      .sets button[aria-pressed='true'] {
+      #sets button[aria-pressed='true'] {
         background: var(--ink);
         color: var(--bg);
       }
@@ -561,10 +560,10 @@
         .bar {
           padding-block: 14px 12px;
         }
-        .sets {
+        #sets {
           gap: 6px;
         }
-        .sets button {
+        #sets button {
           padding: 2px 7px;
           font-size: 13px;
         }
@@ -598,10 +597,6 @@
       .list {
         padding-block: 36px 40px;
       }
-      .list .top {
-        display: grid;
-        gap: 8px;
-      }
       .list .fine {
         margin: 6px 0 20px;
       }
@@ -613,10 +608,7 @@
         columns: 2;
         column-gap: 48px;
       }
-      .rows li[hidden] {
-        display: none;
-      }
-      .rows li:not([hidden]) {
+      .rows li {
         break-inside: avoid;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto auto;
@@ -699,8 +691,8 @@
           <h1>What’s in my bag</h1>
         </div>
         <div class="tools">
-          <div class="sets" id="sets" role="group" aria-label="Show on the desk"></div>
           <nav><a href="#list">Full list</a></nav>
+          <div id="sets" role="group" aria-label="Show"></div>
         </div>
       </div>
       <div class="wrap frame">
@@ -714,10 +706,7 @@
     </div>
     <section class="list paper" id="list">
       <div class="wrap">
-        <div class="top">
-          <div class="sets" id="list-sets" role="group" aria-label="Show in the list"></div>
-          <h2>Full list</h2>
-        </div>
+        <h2>Full list</h2>
         <p class="fine" id="checked"></p>
         <ul class="rows" id="rows"></ul>
         <p class="fine">The 3D models are simplified and won’t match the real products exactly.</p>
@@ -872,7 +861,7 @@
         const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
         $('rows').innerHTML = KIT.map(
           (k) =>
-            `<li data-id="${esc(k.id)}"><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p ?? '')}</span>${k.model ? `<button class="btn" data-go="${k.id}">See it</button>` : k.shops[0] ? `<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>` : ''}</li>`,
+            `<li><div><b>${esc(k.name)}</b><span>${esc(k.role)}</span></div><span class="p">${esc(k.shops[0]?.p ?? '')}</span>${k.model ? `<button class="btn" data-go="${k.id}">See it</button>` : k.shops[0] ? `<a class="btn" href="${esc(k.shops[0].url)}" target="_blank" rel="noopener">Shop</a>` : ''}</li>`,
         ).join('');
         {
           const c = [
@@ -884,12 +873,9 @@
               ? `Prices were checked in ${c[0]} and may have changed.`
               : 'Prices may have changed since I checked them.';
         }
-        const setButtons = document.querySelectorAll('.sets');
-        setButtons.forEach((el) => {
-          el.innerHTML = Object.keys(SETS)
-            .map((s, i) => `<button data-set="${s}" aria-pressed="${!i}">${s}</button>`)
-            .join('');
-        });
+        $('sets').innerHTML = Object.keys(SETS)
+          .map((s, i) => `<button id="set${i}" data-set="${s}" aria-pressed="${!i}">${s}</button>`)
+          .join('');
 
         const order = Object.keys(LAYOUT),
           items = KIT.filter((k) => k.model).sort(
@@ -1086,11 +1072,6 @@
           document
             .querySelectorAll('[data-set]')
             .forEach((b) => b.setAttribute('aria-pressed', b.dataset.set === s));
-          /* camera parts are listed whenever the camera is */
-          KIT.forEach((k) => {
-            const shown = inSet(k) || (!!k.part && inSet({ id: 'camera' }));
-            $('rows').querySelector(`[data-id="${k.id}"]`).hidden = !shown;
-          });
         }
         /* colour theme: device, light or dark */
         const themes = [...document.querySelectorAll('#theme button')],
@@ -1120,15 +1101,13 @@
           const b = e.target.closest('button');
           if (b) setTheme(b.dataset.t);
         };
-        setButtons.forEach((el) => {
-          el.onclick = (e) => {
-            const b = e.target.closest('[data-set]');
-            if (b) {
-              if (focus) hide();
-              pick(b.dataset.set);
-            }
-          };
-        });
+        $('sets').onclick = (e) => {
+          const b = e.target.closest('[data-set]');
+          if (b) {
+            if (focus) hide();
+            pick(b.dataset.set);
+          }
+        };
         $('rows').onclick = (e) => {
           const b = e.target.closest('[data-go]');
           if (b) show(b.dataset.go, b);
