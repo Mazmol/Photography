@@ -514,6 +514,25 @@
       "place": "list"
     },
     {
+      "id": "shoekit",
+      "name": "SmallRig 2060 cold shoe",
+      "label": "",
+      "role": "Cold shoe mounts for the cage, pack of 2",
+      "note": "",
+      "spec": [],
+      "shops": [
+        {
+          "name": "Wex",
+          "price": "£9.90",
+          "url": "https://www.wexphotovideo.com/smallrig-cold-shoe-adapter-with-14-m2-5-threads-2-pcs-2060-1761483/"
+        }
+      ],
+      "checked": "January 2027",
+      "shootDay": false,
+      "hidden": false,
+      "place": "list"
+    },
+    {
       "id": "ndkit",
       "name": "K&F Concept ND kit, 49 mm",
       "label": "",

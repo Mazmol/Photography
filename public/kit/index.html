@@ -519,6 +519,7 @@
         border-color: var(--ink);
         color: var(--bg);
       }
+      .rig > .wide,
       .rig > button:only-of-type {
         grid-column: 1/-1;
       }
@@ -770,6 +771,7 @@
               'cage',
               'mic',
               'light',
+              'shoe',
               'battery',
               'card',
               'strap',
@@ -826,6 +828,7 @@
             size: [4.7, 0.9],
           },
           cagekit: { part: 'cage' },
+          shoekit: { part: 'shoe' },
           ndkit: { part: 'filter' },
         };
         /* The site puts the content in before sending the page. Opened without the site, fetch the file instead. */
@@ -920,7 +923,7 @@
             rig = k.parts || [],
             more = KIT.filter((n) => n.shops[0] && rig.some((p) => p.id === n.part));
           panel.innerHTML = `<header><div><p>${esc(k.role)}</p><h2>${esc(k.name)}</h2></div><button class="x" id="shut" aria-label="Close">×</button></header>
- ${k.note ? `<p>${esc(k.note)}</p>` : ''}${held.length ? `<div class="inside"><p>Inside</p>${held.map((n) => `<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>${esc(n.shops[0]?.p ?? '')}</span></button>`).join('')}</div>` : ''}${rig.length ? `<div class="rig"><p>Parts</p>${rig.map((n) => `<button class="btn" data-rig="${n.id}" aria-pressed="${n.on}">${esc(n.name)}</button>`).join('')}<div class="opts" id="nd" role="group" aria-label="Filter strength"></div>${rig.length > 1 ? '<button class="btn all" id="rigall">Add everything</button><button class="btn all" id="rignone">Remove all</button>' : ''}<p class="fine" id="kept" role="status"></p></div>` : ''}<dl>${k.spec.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+ ${k.note ? `<p>${esc(k.note)}</p>` : ''}${held.length ? `<div class="inside"><p>Inside</p>${held.map((n) => `<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>${esc(n.shops[0]?.p ?? '')}</span></button>`).join('')}</div>` : ''}${rig.length ? `<div class="rig"><p>Parts</p>${rig.map((n, i) => `<button class="btn${i % 2 === 0 && i === rig.length - 1 ? ' wide' : ''}" data-rig="${n.id}" aria-pressed="${n.on}">${esc(n.name)}</button>`).join('')}<div class="opts" id="nd" role="group" aria-label="Filter strength"></div>${rig.length > 1 ? '<button class="btn all" id="rigall">Add everything</button><button class="btn all" id="rignone">Remove all</button>' : ''}<p class="fine" id="kept" role="status"></p></div>` : ''}<dl>${k.spec.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
  <div class="shops">${k.shops.map((s, i) => `<a class="btn${i ? '' : ' primary'}" href="${esc(s.url)}" target="_blank" rel="noopener"><span>${esc(s.n)}</span><span>${esc(s.p)}</span></a>`).join('')}</div>${movers.length ? `<div class="shops"><p>Accessories</p>${movers.map((n) => `<button class="btn" data-in="${n.id}"><span>${esc(n.name)}</span><span>Details</span></button>`).join('')}${more.map((n) => `<a class="btn" href="${esc(n.shops[0].url)}" target="_blank" rel="noopener"><span>${esc(n.name)}</span><span>${esc(n.shops[0].p)}</span></a>`).join('')}${isCamera ? '<p class="fine">The filters need a 40.5 to 49 mm step-up ring to fit this lens.</p>' : ''}</div>` : ''}
  <p class="fine">${k.checked ? `${k.id === 'camera' ? 'Body only. ' : k.each ? 'Price per card. ' : ''}Prices from ${esc(k.checked)}, may have changed.` : ''}</p>
  ${k.inside ? '<button class="btn" id="back">Put it back in the bag</button>' : own ? `<button class="btn" id="back">${fitted ? 'Back to the' : own.id === 'camera' ? 'Put it on the' : 'Attach it to the'} ${own.id}</button>` : ''}
@@ -2882,6 +2885,32 @@
                     );
               },
             },
+            shoe: {
+              name: 'Cold shoe',
+              need: 'cage',
+              face: true,
+              rest: [1.8, 0.4, 2.4],
+              home: [1.812, 0.4, 0.05],
+              from: [1.3, 0, 0],
+              arc: 0.4,
+              at: -0.52,
+              make(g, n) {
+                /* open side faces +x. The screw is separate so it can turn on its way in */
+                const m = M('#85868b', 0.45, 0.4);
+                add(g, slab(0.07, 0.62, 0.54, 0.03, 0.015), m, 0.035, -0.27, 0);
+                for (const y of [-1, 1]) {
+                  add(g, slab(0.17, 0.62, 0.07, 0.03, 0.015), m, 0.135, y * 0.235 - 0.035, 0);
+                  add(g, slab(0.05, 0.62, 0.13, 0.02, 0.012), m, 0.2, y * 0.205 - 0.065, 0);
+                }
+                add(g, slab(0.02, 0.05, 0.3, 0.008, 0.004), yellow, 0.07, -0.15, 0.25);
+                n.screw = new T.Group();
+                const x = (geo, mat, at) => add(n.screw, geo.rotateZ(Math.PI / 2), mat, at, 0, 0);
+                x(new T.CylinderGeometry(0.11, 0.11, 0.05, 32), steel, 0.095);
+                x(new T.CylinderGeometry(0.05, 0.05, 0.2, 20), steel, -0.03);
+                add(n.screw, slab(0.012, 0.16, 0.026, 0.005, 0.002), dark, 0.118, -0.013, 0);
+                g.add(n.screw);
+              },
+            },
             battery: {
               name: 'Battery',
               rest: [-2.6, 0.9, 2.25],
@@ -3490,6 +3519,11 @@
                       (z + n.from[2] * f) * u +
                       Math.cos(now / 1600 + i * 1.7) * bob,
                   );
+                  if (n.face) n.g.rotation.z = (s * Math.PI) / 2;
+                  if (n.screw) {
+                    n.screw.position.x = f * 0.45;
+                    n.screw.rotation.x = f * 16;
+                  }
                   if (n.spin) n.g.rotation.y = f * n.spin;
                   else if (n.turn) n.g.rotation.y = n.turn;
                   if (n.flat) n.g.rotation.x = ((n.flat === -1 ? -s : s) * Math.PI) / 2;
